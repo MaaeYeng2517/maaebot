@@ -107,7 +107,7 @@ class SystemLog(Base):
     log_level: Mapped[str] = mapped_column(String)
     module: Mapped[str] = mapped_column(String)
     message: Mapped[str] = mapped_column(Text)
-    metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    log_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 def init_db():
