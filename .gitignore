@@ -1,11 +1,18 @@
+# Environment Variables
+.env
+*.env
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
 develop-eggs/
 dist/
@@ -21,13 +28,26 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-.env
-.env.local
-.env.*.local
-*.log
-.DS_Store
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
+
+# Logs
+logs/
+*.log
+
+# Data
+data/
+cache/
+
+# Docker
+docker-compose.override.yml

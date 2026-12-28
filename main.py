@@ -1,123 +1,69 @@
-#!/usr/bin/env python3
-import time
+import asyncio
+import signal
 import sys
 from loguru import logger
-from maaebot import MaaeBot
+from database import init_db
+from scheduler import init_scheduler
+from telegram_bot import dp, bot
+from collector import fetch_all_feeds
+from analyzer import process_pending_articles
+from sqlalchemy.orm import Session
+from database import get_db
 
-def demo_mode():
-    bot = MaaeBot()
-    
-    print("\n" + "="*60)
-    print("🤖 MaaeBot - ระบบอัตโนมัติค้นหาและแจ้งเตือน")
-    print("="*60)
-    
-    print("\n📡 ทดสอบการค้นหาข้อมูล...")
-    result = bot.search_and_analyze("ข่าวสารเทคโนโลยีล่าสุด 2026")
-    
-    print("\n" + "-"*60)
-    print("ผลการค้นหา:")
-    for i, r in enumerate(result['results'][:3], 1):
-        print(f"\n{i}. {r['title']}")
-        print(f"   {r['url']}")
-    
-    print("\n" + "-"*60)
-    print("การวิเคราะห์ข้อมูล:")
-    print(f"จำนวนผลลัพธ์: {result['analysis']['total_results']}")
-    print(f"คำสำคัญ: {', '.join(result['analysis']['keywords'])}")
-    
-    print("\n⏰ ทดสอบการตั้งค่างานอัตโนมัติ...")
-    bot.add_scheduled_search(
-        "tech_news_daily",
-        "ข่าวเทคโนโลยีประจำวัน",
-        "interval",
-        {"minutes": 5},
-        channels=["console"]
-    )
-    
-    print("\n📋 รายการงานที่ตั้งไว้:")
-    status = bot.get_status()
-    for task in status['tasks']:
-        print(f"  - {task['id']}: {task['type']}")
-    
-    print("\n✅ MaaeBot พร้อมทำงานแล้ว!")
-    print("พิมพ์ 'start' เพื่อเริ่มการทำงานอัตโนมัติ")
-    print("พิมพ์ 'search <คำค้นหา>' เพื่อค้นหาข้อมูล")
-    print("พิมพ์ 'status' เพื่อดูสถานะ")
-    print("พิมพ์ 'exit' เพื่อออกจากโปรแกรม")
-    
-    return bot
+class MaaeBot:
+    def __init__(self):
+        self.scheduler = None
+        self.running = False
 
-def interactive_mode(bot):
-    bot.start()
-    
-    while True:
+    async def init_database(self):
+        logger.info("Initializing database...")
+        init_db()
+        logger.info("Database initialized successfully")
+
+    async def run_initial_tasks(self):
+        logger.info("Running initial tasks...")
+        db: Session = next(get_db())
         try:
-            user_input = input("\nMaaeBot> ").strip()
-            
-            if user_input.lower() == 'exit':
-                bot.stop()
-                print("👋 ปิดโปรแกรมแล้ว")
-                break
-            
-            elif user_input.lower() == 'status':
-                status = bot.get_status()
-                print(f"\nสถานะของ {status['name']} v{status['version']}")
-                print(f"กำลังทำงาน: {'ใช่' if status['running'] else 'ไม่ใช่'}")
-                print(f"จำนวนงานที่ตั้งไว้: {status['active_tasks']}")
-                for task in status['tasks']:
-                    print(f"  - {task['id']}: {task['type']}")
-            
-            elif user_input.lower().startswith('search '):
-                query = user_input[7:]
-                bot.search_and_notify(query, channels=['console'])
-            
-            elif user_input.lower() == 'list':
-                tasks = bot.scheduler.list_tasks()
-                print("\nรายการงานทั้งหมด:")
-                for task in tasks:
-                    print(f"  {task['id']} - {task['type']}")
-            
-            elif user_input.lower() == 'help':
-                print("\nคำสั่งที่ใช้ได้:")
-                print("  search <คำค้นหา> - ค้นหาข้อมูล")
-                print("  status - ดูสถานะของบอท")
-                print("  list - แสดงรายการงานที่ตั้งไว้")
-                print("  add_task - เพิ่มงานใหม่")
-                print("  exit - ออกจากโปรแกรม")
-            
-            elif user_input.lower() == 'add_task':
-                query = input("ใส่คำค้นหา: ")
-                interval = input("ตั้งค่าทุกกี่นาที: ")
-                try:
-                    bot.add_scheduled_search(
-                        f"custom_{int(time.time())}",
-                        query,
-                        "interval",
-                        {"minutes": int(interval)},
-                        channels=["console"]
-                    )
-                    print("เพิ่มงานสำเร็จ!")
-                except Exception as e:
-                    print(f"เกิดข้อผิดพลาด: {e}")
-            
-            time.sleep(0.1)
-            
-        except KeyboardInterrupt:
-            bot.stop()
-            print("\n👋 ปิดโปรแกรมแล้ว")
-            break
+            fetch_all_feeds(db)
+            process_pending_articles(db)
         except Exception as e:
-            logger.error(f"ข้อผิดพลาด: {str(e)}")
+            logger.error(f"Error in initial tasks: {e}")
+
+    async def start_scheduler(self):
+        logger.info("Starting scheduler...")
+        self.scheduler = init_scheduler()
+        self.scheduler.start()
+        logger.info("Scheduler started")
+
+    async def start_bot(self):
+        logger.info("Starting Telegram bot...")
+        await dp.start_polling(bot)
+
+    async def run(self):
+        self.running = True
+        await self.init_database()
+        await self.run_initial_tasks()
+        await self.start_scheduler()
+        logger.info("MaaeBot system started successfully!")
+        await self.start_bot()
+
+    def stop(self):
+        logger.info("Shutting down MaaeBot...")
+        self.running = False
+        if self.scheduler:
+            self.scheduler.shutdown()
+        logger.info("MaaeBot shutdown complete")
+
+async def main():
+    bot = MaaeBot()
+    for sig in [signal.SIGINT, signal.SIGTERM]:
+        signal.signal(sig, lambda s, f: bot.stop())
+    try:
+        await bot.run()
+    except Exception as e:
+        logger.error(f"Error running bot: {e}")
+        bot.stop()
+        sys.exit(1)
 
 if __name__ == "__main__":
-    logger.remove()
-    logger.add(sys.stderr, format="<green>{time:HH:mm:ss}</green> | <level>{message}</level>")
-    
-    bot = demo_mode()
-    
-    try:
-        choice = input("\nเริ่มการทำงานแบบอินเทอร์แอคทีฟ? (y/n): ")
-        if choice.lower() == 'y':
-            interactive_mode(bot)
-    except Exception as e:
-        logger.error(f"เกิดข้อผิดพลาด: {str(e)}")
+    asyncio.run(main())

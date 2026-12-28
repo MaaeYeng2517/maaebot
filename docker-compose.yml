@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  maaebot:
+    build: .
+    container_name: maaebot
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - TZ=Asia/Bangkok
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: maaebot-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    environment:
+      - TZ=Asia/Bangkok
+
+volumes:
+  redis_data:
