@@ -54,6 +54,19 @@ python -m app.main
 - [x] Agent Orchestration
 - [x] Research Agents
 - [x] Analysis Agents
-- [ ] Telegram Bot Integration
-- [ ] Cross-server API Communication
-- [ ] Docker Deployment
+- [x] Telegram Bot Integration
+- [x] Cross-server API Communication
+- [x] Docker Deployment
+
+## Quick Start with Docker
+
+```bash
+cd ai-intelligence-platform/deployment
+docker-compose up -d
+```
+
+This will start:
+- PostgreSQL database (port 5432)
+- Redis cache (port 6379)
+- Server B - Intelligence Platform (port 8000)
+- Server A - Agent Platform (port 8001)

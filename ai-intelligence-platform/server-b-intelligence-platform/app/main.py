@@ -2,6 +2,9 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import logging
 from .config import settings
+from api.routes.articles import router as articles_router
+from api.routes.alerts import router as alerts_router
+from api.routes.search import router as search_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,6 +23,10 @@ app = FastAPI(
     version=settings.APP_VERSION,
     lifespan=lifespan
 )
+
+app.include_router(articles_router, prefix="/api/v1")
+app.include_router(alerts_router, prefix="/api/v1")
+app.include_router(search_router, prefix="/api/v1")
 
 @app.get("/")
 async def root():
@@ -44,5 +51,5 @@ if __name__ == "__main__":
         "app.main:app",
         host=settings.API_HOST,
         port=settings.API_PORT,
-        reload=settings.API_RELOAD
+        reload=True
     )
