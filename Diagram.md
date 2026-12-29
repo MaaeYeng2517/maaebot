@@ -10,7 +10,7 @@
                     ┌───────────────┼───────────────┐
                     │               │               │
           ┌─────────▼───────┐ ┌────▼────────┐ ┌───▼──────────┐
-          │   Dashboard UI  │ │  OpenMetadata │ │  Services   │
+          │   AI Platform   │ │  OpenMetadata │ │  Services   │
           │  (Web Interface)│ │  (Data Catalog)│ │  Layer     │
           └─────────────────┘ └──────────────┘ └─────────────┘
 ```
@@ -23,7 +23,9 @@
 
 | Service | Status | Port | Endpoint |
 |---------|--------|------|----------|
-| **Dashboard UI** | 🟢 Online | 8000+ | http://localhost:8000/ai-intelligence-platform/dashboard/ |
+| **Frontend (HTTP Server)** | 🟢 Online | 8000 | http://localhost:8000/ai-intelligence-platform/dashboard/ |
+| **Backend API (Node.js)** | 🟢 Online | 3001 | http://localhost:3001 |
+| **Ollama AI Engine** | 🟢 Online | 11434 | http://localhost:11434 |
 | **OpenMetadata Server** | 🟢 Healthy | 18585 | http://localhost:18585 |
 | **PostgreSQL (OpenMetadata)** | 🟢 Healthy | 15432 | localhost:15432 |
 | **Elasticsearch (OpenMetadata)** | 🟢 Healthy | 19200 | localhost:19200 |
@@ -33,66 +35,100 @@
 
 ---
 
-## 🏗️ Internal Functions & Architecture
+## 🤖 AI Platform Architecture
 
-### Dashboard Layer (`ai-intelligence-platform/dashboard/`)
+### Frontend Layer (`ai-intelligence-platform/dashboard/`)
 
 ```
-dashboard.html
-├── 📊 Server Grid View
-│   ├── Real-time server status cards
-│   ├── Resource usage monitoring (CPU, GPU, Memory)
-│   ├── Quick action buttons
-│   └── Search & filtering
-│
-├── 📋 Server Detail Panel
-│   ├── Tab 1: Overview
-│   │   ├── Server info & status
-│   │   ├── Quick stats
-│   │   └── Activity timeline
-│   │
-│   ├── Tab 2: Performance
-│   │   ├── CPU/GPU/Memory charts
-│   │   ├── Historical data
-│   │   └── Usage trends
-│   │
-│   ├── Tab 3: Users
-│   │   ├── User list with search
-│   │   ├── Customer segmentation
-│   │   └── Usage per user
-│   │
-│   ├── Tab 4: Logs
-│   │   ├── Real-time log stream
-│   │   ├── Error tracking
-│   │   └── Log search
-│   │
-│   └── Tab 5: Settings
-│       ├── ⚙️ Service Controls
-│       │   ├── ArrowFlow toggle (Start/Stop)
-│       │   ├── Spark toggle (Start/Stop)
-│       │   └── Mini0 toggle (Start/Stop)
-│       │
-│       ├── 🔧 Service Configuration
-│       │   ├── ArrowFlow Port
-│       │   ├── Spark Master URL
-│       │   ├── Mini0 Endpoint
-│       │   ├── Mini0 Access Key
-│       │   └── Mini0 Secret Key
-│       │
-│       └── 🖥️ Server Configuration
-│           ├── Server Name
-│           ├── Role selection
-│           ├── Resource limits
-│           └── Environment variables
-│
-└── 🔧 JavaScript Functions
-    ├── renderServerGrid()
-    ├── showServerDetail()
-    ├── toggleService(serviceName)
-    ├── saveServerConfig()
-    ├── searchUsers()
-    └── updateServerStatus()
+┌─────────────────────────────────────────────────────────────┐
+│                        🌐 Frontend (Port 8000)              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Landing  │  │  Login   │  │ Dashboard│  │ Chat UI  │   │
+│  │  Page    │  │  Page    │  │          │  │          │   │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
+└──────────────────────────────────┬──────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      ⚙️ Backend (Port 3001)                │
+│  Node.js + Express API Server เชื่อมต่อกับ Ollama          │
+└──────────────────────────────────┬──────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      🧠 AI Engine (Port 11434)             │
+│  Ollama API รันโมเดล AI ในเครื่อง (llama3, phi3, etc.)    │
+└─────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+### Page Flow & Authentication
+
+```
+Landing Page (index.html)
+    ↓
+  [Get Started]
+    ↓
+Login Page (login.html)
+    ├─ Email: admin@maaebot.com
+    └─ Password: admin123
+    ↓
+  localStorage.setItem('maaebot_auth', ...)
+    ↓
+Dashboard Page (dashboard.html)
+    ├─ Sidebar Navigation
+    ├─ Server Status Grid
+    └─ [AI Chat Button]
+    ↓
+Chat Page (chat.html)
+    ├─ Markdown Rendering
+    ├─ Ollama API Integration
+    └─ Real-time AI Responses
+    ↓
+  [Logout Button]
+    ↓
+  localStorage.removeItem('maaebot_auth')
+    ↓
+Login Page
+```
+
+---
+
+### Page Components
+
+#### 🏠 Landing Page (`index.html`)
+- Gradient blur background effects
+- Hero section with tagline "Intelligence in Your Control"
+- Feature cards (Local AI, Private & Secure, Full Stack)
+- System architecture overview
+- GitHub & Sign In buttons
+
+#### 🔐 Login Page (`login.html`)
+- Email/Password form
+- Demo credentials pre-filled
+- Authentication via localStorage
+- Redirect to Dashboard on success
+
+#### 📊 Dashboard Page (`dashboard.html`)
+- Sidebar navigation (Dashboard, AI Chat, Settings, Logout)
+- Server status grid view
+- Real-time resource usage monitoring
+- Quick action buttons
+
+#### 💬 AI Chat Page (`chat.html`)
+- Chat interface with message history
+- Markdown rendering support (headers, lists, code blocks)
+- Loading animation while waiting for AI
+- Connection to Ollama API via Backend
+
+---
+
+### Backend Layer (`backend/server.js`)
+- Express API Server running on port 3001
+- Proxy requests to Ollama API (port 11434)
+- CORS enabled for frontend communication
+- Error handling & response formatting
 
 ---
 
@@ -171,6 +207,10 @@ Managed Services
 | OpenMetadata Installation | ✅ Done | - |
 | PostgreSQL for OpenMetadata | ✅ Done | - |
 | Elasticsearch for OpenMetadata | ✅ Done | - |
+| AI Chat Interface with Markdown | ✅ Done | 1ca6e60 |
+| Login System with localStorage | ✅ Done | 1ca6e60 |
+| Landing Page | ✅ Done | 5df96bc |
+| README.md Documentation | ✅ Done | 9570e45 |
 
 ### 🔄 In Progress
 
@@ -189,6 +229,8 @@ Managed Services
 - [ ] Log aggregation & analysis
 - [ ] User access control system
 - [ ] Multi-server cluster management
+- [ ] Model management interface
+- [ ] Chat history persistence
 
 ---
 
@@ -202,33 +244,31 @@ Managed Services
          │ HTTP/HTTPS
          ▼
 ┌──────────────────┐
-│  Dashboard HTML  │
-│  (Local Server)  │
+│  Frontend HTML   │
+│  (Port 8000)     │
 └────────┬─────────┘
          │
     ┌────┴────┐
     │         │
     ▼         ▼
 ┌────────┐ ┌──────────────┐
-│ Server │ │ OpenMetadata │
-│ Grid   │ │   Stack      │
+│ AI Chat│ │ OpenMetadata │
+│ UI     │ │   Stack      │
 └──┬─────┘ └──────┬───────┘
    │              │
    │              ├──────────┐
    │              │          │
    ▼              ▼          ▼
-┌──────┐   ┌────────┐ ┌──────────┐
-│ Arrow│   │Postgres│ │Elastic-  │
-│ Flow │   │        │ │ search    │
-└──┬───┘   └────────┘ └──────┬───┘
+┌────────┐   ┌────────┐ ┌──────────┐
+│Backend │   │Postgres│ │Elastic-  │
+│API     │   │        │ │ search    │
+└──┬─────┘   └────────┘ └──────┬───┘
    │                         │
-   ├──────────┬──────────────┘
-   │          │
-   ▼          ▼
-┌──────┐   ┌──────┐
-│ Spark│   │ Mini0│
-│      │   │      │
-└──────┘   └──────┘
+   ▼                         │
+┌────────┐                   │
+│ Ollama │ ◄─────────────────┘
+│ AI     │
+└────────┘
 ```
 
 ---
@@ -237,7 +277,12 @@ Managed Services
 
 | Component | URL | Credentials |
 |-----------|-----|-------------|
-| **Dashboard** | http://localhost:8000/ai-intelligence-platform/dashboard/dashboard.html | - |
+| **🏠 Landing Page** | http://localhost:8000/ai-intelligence-platform/dashboard/index.html | - |
+| **🔐 Login Page** | http://localhost:8000/ai-intelligence-platform/dashboard/login.html | admin@maaebot.com / admin123 |
+| **📊 Dashboard** | http://localhost:8000/ai-intelligence-platform/dashboard/dashboard.html | Requires Login |
+| **🤖 AI Chat** | http://localhost:8000/ai-intelligence-platform/dashboard/chat.html | Requires Login |
+| **⚙️ Backend API** | http://localhost:3001 | - |
+| **🧠 Ollama API** | http://localhost:11434 | - |
 | **OpenMetadata UI** | http://localhost:18585 | admin@openmetadata.org / admin |
 | **OpenMetadata API** | http://localhost:18585/api/v1 | - |
 
@@ -248,6 +293,7 @@ Managed Services
 - All services are running locally on development environment
 - Dashboard provides full control over ArrowFlow, Spark, and Mini0 services
 - OpenMetadata stack is fully operational with healthy status
+- AI Platform runs locally with Ollama - no external API calls
 - System supports up to 1000 users and 100,000 customers
 - All changes are committed to GitHub repository (main branch)
 
