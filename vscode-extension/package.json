@@ -1,0 +1,22 @@
+{
+  "name": "maaebot-extension",
+  "displayName": "MaaeBot Code Editor",
+  "description": "Full code editor + terminal + file manager inside VS Code",
+  "version": "0.2.0",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["AI", "Editor", "Terminal"],
+  "activationEvents": ["onCommand:maaebot.openCodeEditor","onCommand:maaebot.createNewFile","onCommand:maaebot.openFileQuick","onCommand:maaebot.runCode"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {"command":"maaebot.openCodeEditor","title":"MaaeBot: Open Code Editor"},
+      {"command":"maaebot.createNewFile","title":"MaaeBot: Create New File"},
+      {"command":"maaebot.openFileQuick","title":"MaaeBot: Quick Open File"},
+      {"command":"maaebot.runCode","title":"MaaeBot: Run Active File"}
+    ],
+    "viewsContainers": {"activitybar":[{"id":"maaebot","title":"MaaeBot","icon":"$(code)"}]},
+    "views":{"maaebot":[{"type":"webview","id":"maaebot.chatView","name":"Quick Actions"}]}
+  },
+  "scripts": {"compile":"tsc -p ./","watch":"tsc -watch -p ./"},
+  "devDependencies": {"@types/vscode":"^1.80.0","@types/node":"16.x","typescript":"^5.1.3"}
+}

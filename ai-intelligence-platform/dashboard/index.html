@@ -3,100 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaaeBot - AI Intelligence Platform</title>
+    <meta name="description" content="MaaeBot แพลตฟอร์ม AI สำหรับองค์กร ควบคุมการใช้งานโมเดล แชต และติดตามระบบได้จากที่เดียว พร้อมติดตั้งบนโครงสร้างพื้นฐานของคุณ">
+    <meta name="theme-color" content="#080d19">
+    <title>MaaeBot | แพลตฟอร์ม AI สำหรับองค์กร</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background: #080d19; }
+        .grid-glow { background-image: radial-gradient(rgba(148,163,184,.12) 1px,transparent 1px); background-size: 28px 28px; }
+    </style>
 </head>
-<body class="bg-gray-900 text-white min-h-screen">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-20 left-10 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-cyan-600/10 rounded-full blur-3xl"></div>
+<body class="min-h-screen text-slate-100 antialiased">
+    <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div class="absolute -top-48 left-1/4 h-[30rem] w-[30rem] rounded-full bg-blue-600/15 blur-[120px]"></div>
+        <div class="absolute top-[35rem] -right-40 h-[28rem] w-[28rem] rounded-full bg-cyan-500/10 blur-[120px]"></div>
+        <div class="absolute inset-0 grid-glow opacity-30"></div>
     </div>
-    
+
     <div class="relative z-10">
-        <header class="px-8 py-6 flex items-center justify-between max-w-7xl mx-auto">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                    <span class="text-xl">🤖</span>
+        <header class="sticky top-0 z-20 border-b border-white/5 bg-[#080d19]/85 backdrop-blur-xl">
+            <nav aria-label="เมนูหลัก" class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+                <a href="index.html" class="flex items-center gap-3" aria-label="MaaeBot หน้าแรก">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-2xl ring-1 ring-blue-400/25">🤖</span>
+                    <span class="text-lg font-bold tracking-tight">MaaeBot<span class="text-blue-400">.</span></span>
+                </a>
+                <div class="hidden items-center gap-8 text-sm text-slate-400 md:flex">
+                    <a class="transition hover:text-white" href="#features">ความสามารถ</a>
+                    <a class="transition hover:text-white" href="#how-it-works">เริ่มต้นใช้งาน</a>
+                    <a class="transition hover:text-white" href="#faq">คำถามที่พบบ่อย</a>
                 </div>
-                <h1 class="text-xl font-bold">MaaeBot</h1>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="https://github.com/MaaeYeng2517/maaebot" target="_blank" class="px-4 py-2 text-sm text-gray-400 hover:text-white transition-all">GitHub</a>
-                <a href="login.html" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition-all">Sign In</a>
-            </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="login.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">เข้าสู่ระบบ</a>
+                    <a href="register.html" class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 sm:px-4">สมัครใช้งาน</a>
+                </div>
+            </nav>
         </header>
-        
-        <main class="max-w-7xl mx-auto px-8 py-20">
-            <div class="text-center mb-20">
-                <div class="inline-block px-4 py-2 bg-blue-600/20 border border-blue-500/30 rounded-full text-sm text-blue-400 mb-6">
-                    🚀 Local AI Platform Powered by Ollama
+
+        <main>
+            <section class="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 md:pt-28 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:pb-32">
+                <div>
+                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/5 px-3.5 py-2 text-xs font-medium text-blue-200 sm:text-sm">
+                        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                        แพลตฟอร์ม AI ที่คุณควบคุมได้เอง
+                    </div>
+                    <h1 class="max-w-3xl text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
+                        นำ AI มาใช้กับทีม<br class="hidden sm:block">
+                        <span class="bg-gradient-to-r from-blue-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">ได้อย่างมั่นใจ</span>
+                    </h1>
+                    <p class="mt-6 max-w-2xl text-base leading-8 text-slate-400 sm:text-lg">
+                        MaaeBot รวมแชต AI การจัดการโมเดล และการติดตามระบบไว้ในแพลตฟอร์มเดียว ออกแบบมาสำหรับการติดตั้งบนโครงสร้างพื้นฐานที่องค์กรเลือกใช้
+                    </p>
+                    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+                        <a href="register.html" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-xl shadow-blue-950/50 transition hover:-translate-y-0.5 hover:bg-blue-500">
+                            เริ่มต้นใช้งาน <span aria-hidden="true">→</span>
+                        </a>
+                        <a href="#features" class="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900/60 px-6 py-3.5 font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">ดูความสามารถ</a>
+                    </div>
+                    <p class="mt-5 text-xs leading-6 text-slate-500">ทำงานร่วมกับ Ollama · ติดตั้งและดูแลบนระบบของคุณ</p>
                 </div>
-                <h2 class="text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                    Intelligence in Your Control
-                </h2>
-                <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
-                    MaaeBot is a self-hosted AI intelligence platform running locally on your infrastructure. Private, secure, and fully customizable.
-                </p>
-                <div class="flex items-center justify-center gap-4">
-                    <a href="login.html" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-xl font-medium text-lg transition-all shadow-lg shadow-blue-600/30">
-                        Get Started
-                    </a>
-                    <a href="https://github.com/MaaeYeng2517/maaebot" target="_blank" class="px-8 py-4 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-xl font-medium text-lg transition-all">
-                        View on GitHub
-                    </a>
+
+                <div class="relative mx-auto w-full max-w-xl">
+                    <div class="absolute -inset-5 rounded-[2rem] bg-blue-500/10 blur-2xl"></div>
+                    <div class="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl shadow-black/40">
+                        <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+                            <div class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span><span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span></div>
+                            <span class="text-xs text-slate-500">MaaeBot Workspace</span><span class="text-xs text-slate-600">•••</span>
+                        </div>
+                        <div class="grid min-h-[19rem] sm:grid-cols-[9.5rem_1fr]">
+                            <aside class="hidden border-r border-slate-800 p-4 sm:block">
+                                <p class="mb-4 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-600">Workspace</p>
+                                <div class="space-y-2 text-xs"><div class="rounded-lg bg-blue-500/10 px-3 py-2 text-blue-300">✦ &nbsp; AI Chat</div><div class="px-3 py-2 text-slate-500">◈ &nbsp; Models</div><div class="px-3 py-2 text-slate-500">▦ &nbsp; Monitoring</div></div>
+                            </aside>
+                            <div class="flex flex-col justify-between p-5 sm:p-6">
+                                <div>
+                                    <div class="mb-5 flex items-center gap-3"><div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15">✦</div><div><p class="text-sm font-semibold">AI Assistant</p><p class="text-[11px] text-slate-500">พื้นที่ทำงานของคุณ</p></div></div>
+                                    <div class="ml-auto max-w-[85%] rounded-xl rounded-tr-sm bg-slate-800 px-4 py-3 text-xs leading-6 text-slate-300">ช่วยสรุปข้อมูลและตอบคำถามของทีมจากที่เดียวได้ไหม</div>
+                                    <div class="mt-4 flex max-w-[90%] gap-3"><span class="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-xs text-blue-300">AI</span><div class="rounded-xl rounded-tl-sm border border-slate-800 bg-slate-950/70 px-4 py-3 text-xs leading-6 text-slate-400">เริ่มสนทนา เลือกโมเดลที่ติดตั้งไว้ และจัดการประวัติการทำงานได้จากหน้าแชต</div></div>
+                                </div>
+                                <div class="mt-6 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-xs text-slate-600"><span>พิมพ์ข้อความของคุณ...</span><span class="rounded-lg bg-blue-600/80 px-2.5 py-1 text-white">↑</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-5 -left-3 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 shadow-xl sm:-left-8"><p class="text-[10px] text-slate-500">AI ENGINE</p><p class="mt-1 text-sm font-semibold text-slate-200">Ollama ready to connect</p></div>
                 </div>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
-                <div class="bg-gray-800/50 backdrop-blur border border-gray-700 p-8 rounded-2xl hover:border-blue-500/50 transition-all">
-                    <div class="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center mb-4">
-                        <span class="text-2xl">🏠</span>
+            </section>
+
+            <section id="features" class="border-y border-slate-800/80 bg-slate-900/35">
+                <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+                    <div class="mx-auto mb-12 max-w-2xl text-center">
+                        <p class="text-sm font-semibold text-blue-300">ความสามารถของแพลตฟอร์ม</p>
+                        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">เครื่องมือสำคัญสำหรับการทำงานกับ AI</h2>
+                        <p class="mt-4 leading-7 text-slate-400">เริ่มจากการสนทนา แล้วจัดการส่วนต่าง ๆ ของระบบได้ในพื้นที่ทำงานเดียว</p>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Local AI</h3>
-                    <p class="text-gray-400">All models run locally on your cluster. No external API calls, no data leaves your infrastructure.</p>
-                </div>
-                <div class="bg-gray-800/50 backdrop-blur border border-gray-700 p-8 rounded-2xl hover:border-green-500/50 transition-all">
-                    <div class="w-12 h-12 bg-green-600/20 rounded-xl flex items-center justify-center mb-4">
-                        <span class="text-2xl">🔒</span>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Private & Secure</h3>
-                    <p class="text-gray-400">Your data stays private. End-to-end encryption, self-hosted, zero data sharing with third parties.</p>
-                </div>
-                <div class="bg-gray-800/50 backdrop-blur border border-gray-700 p-8 rounded-2xl hover:border-purple-500/50 transition-all">
-                    <div class="w-12 h-12 bg-purple-600/20 rounded-xl flex items-center justify-center mb-4">
-                        <span class="text-2xl">⚡</span>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Full Stack</h3>
-                    <p class="text-gray-400">Complete platform including chat interface, model management, monitoring, and admin dashboard.</p>
-                </div>
-            </div>
-            
-            <div class="bg-gray-800/30 border border-gray-700 rounded-2xl p-8">
-                <h3 class="text-2xl font-bold mb-6 text-center">System Architecture</h3>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
-                    <div class="p-4 bg-gray-900 rounded-xl border border-gray-700">
-                        <p class="text-blue-400 font-medium mb-2">Frontend</p>
-                        <p class="text-sm text-gray-500">HTML + Tailwind</p>
-                    </div>
-                    <div class="p-4 bg-gray-900 rounded-xl border border-gray-700">
-                        <p class="text-green-400 font-medium mb-2">Backend</p>
-                        <p class="text-sm text-gray-500">Node.js + Express</p>
-                    </div>
-                    <div class="p-4 bg-gray-900 rounded-xl border border-gray-700">
-                        <p class="text-purple-400 font-medium mb-2">AI Engine</p>
-                        <p class="text-sm text-gray-500">Ollama API</p>
-                    </div>
-                    <div class="p-4 bg-gray-900 rounded-xl border border-gray-700">
-                        <p class="text-yellow-400 font-medium mb-2">Database</p>
-                        <p class="text-sm text-gray-500">SQLite</p>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition hover:border-blue-400/40"><div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-xl">✦</div><h3 class="font-semibold">AI Chat</h3><p class="mt-2 text-sm leading-6 text-slate-400">พื้นที่สนทนากับโมเดล AI สำหรับช่วยคิด สรุป และทำงานประจำวัน</p></article>
+                        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition hover:border-cyan-400/40"><div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-xl">◈</div><h3 class="font-semibold">จัดการโมเดล</h3><p class="mt-2 text-sm leading-6 text-slate-400">เชื่อมต่อ Ollama และดูแลโมเดลที่ใช้งานในสภาพแวดล้อมของคุณ</p></article>
+                        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition hover:border-violet-400/40"><div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-xl">▦</div><h3 class="font-semibold">ติดตามระบบ</h3><p class="mt-2 text-sm leading-6 text-slate-400">ดูข้อมูลสถานะและการแจ้งเตือนผ่านแดชบอร์ดส่วนกลาง</p></article>
+                        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 transition hover:border-emerald-400/40"><div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-xl">⌘</div><h3 class="font-semibold">ควบคุมได้เอง</h3><p class="mt-2 text-sm leading-6 text-slate-400">วางระบบบนโครงสร้างพื้นฐานที่คุณเลือก และกำหนดการดูแลตามบริบททีม</p></article>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <section id="how-it-works" class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+                <div class="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+                    <div><p class="text-sm font-semibold text-cyan-300">เริ่มต้นใช้งาน</p><h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">พร้อมใช้งานตามขั้นตอนของทีม</h2><p class="mt-4 leading-7 text-slate-400">MaaeBot ออกแบบให้เริ่มจากสภาพแวดล้อมของคุณ แล้วค่อยเชื่อมต่อโมเดลและทีมงานเข้าด้วยกัน</p><a href="register.html" class="mt-7 inline-flex items-center gap-2 font-semibold text-blue-300 hover:text-blue-200">สร้างบัญชีเพื่อเริ่มต้น <span aria-hidden="true">→</span></a></div>
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><span class="text-xs font-bold tracking-widest text-blue-300">ขั้นที่ 01</span><h3 class="mt-4 font-semibold">เตรียมระบบ</h3><p class="mt-2 text-sm leading-6 text-slate-400">ติดตั้งบริการและเตรียมสภาพแวดล้อมที่ต้องการใช้งาน</p></div>
+                        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><span class="text-xs font-bold tracking-widest text-cyan-300">ขั้นที่ 02</span><h3 class="mt-4 font-semibold">เชื่อมต่อโมเดล</h3><p class="mt-2 text-sm leading-6 text-slate-400">ตั้งค่า Ollama และเลือกโมเดลให้เหมาะกับงาน</p></div>
+                        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><span class="text-xs font-bold tracking-widest text-violet-300">ขั้นที่ 03</span><h3 class="mt-4 font-semibold">เริ่มทำงาน</h3><p class="mt-2 text-sm leading-6 text-slate-400">เข้าใช้งานหน้าแชตและติดตามระบบจากแดชบอร์ด</p></div>
+                    </div>
+                </div>
+                <div class="mt-12 rounded-2xl border border-amber-400/15 bg-amber-300/[.04] px-5 py-4 text-sm leading-6 text-slate-400"><span class="font-semibold text-amber-200">ข้อกำหนดเบื้องต้น:</span> ต้องมีการติดตั้งและกำหนดค่า backend, Ollama และฐานข้อมูลก่อนเปิดให้ผู้ใช้จริงใช้งาน รายละเอียดการติดตั้งอยู่ในเอกสารโครงการ</div>
+            </section>
+
+            <section id="faq" class="border-t border-slate-800/80 bg-slate-900/30">
+                <div class="mx-auto max-w-4xl px-5 py-20 sm:px-8">
+                    <div class="mb-10 text-center"><p class="text-sm font-semibold text-blue-300">คำถามที่พบบ่อย</p><h2 class="mt-3 text-3xl font-bold">ก่อนเริ่มใช้งาน</h2></div>
+                    <div class="space-y-3">
+                        <details class="group rounded-xl border border-slate-800 bg-slate-950/40 p-5"><summary class="cursor-pointer list-none pr-8 font-medium marker:content-none">MaaeBot ใช้โมเดล AI จากที่ไหนได้บ้าง?<span class="float-right text-blue-300 transition group-open:rotate-45">＋</span></summary><p class="mt-3 text-sm leading-6 text-slate-400">ระบบในโครงการนี้เชื่อมต่อกับ Ollama เพื่อเรียกใช้โมเดลที่ติดตั้งในสภาพแวดล้อมของคุณ</p></details>
+                        <details class="group rounded-xl border border-slate-800 bg-slate-950/40 p-5"><summary class="cursor-pointer list-none pr-8 font-medium marker:content-none">ข้อมูลของฉันถูกส่งออกไปภายนอกหรือไม่?<span class="float-right text-blue-300 transition group-open:rotate-45">＋</span></summary><p class="mt-3 text-sm leading-6 text-slate-400">การประมวลผลขึ้นอยู่กับการติดตั้งและการตั้งค่าของแต่ละระบบ โปรดตรวจสอบการเชื่อมต่อและนโยบายข้อมูลของสภาพแวดล้อมก่อนใช้งานจริง</p></details>
+                        <details class="group rounded-xl border border-slate-800 bg-slate-950/40 p-5"><summary class="cursor-pointer list-none pr-8 font-medium marker:content-none">ต้องการความช่วยเหลือหรืออ่านวิธีติดตั้งได้ที่ไหน?<span class="float-right text-blue-300 transition group-open:rotate-45">＋</span></summary><p class="mt-3 text-sm leading-6 text-slate-400">ดูคู่มือและแจ้งปัญหาผ่านหน้าโครงการ MaaeBot บน GitHub</p></details>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+                <div class="overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-blue-600/15 via-slate-900 to-cyan-500/10 px-6 py-12 text-center sm:px-12">
+                    <p class="text-sm font-semibold text-blue-300">MaaeBot AI Platform</p>
+                    <h2 class="mx-auto mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">เริ่มจัดการ AI ในแบบของทีมคุณ</h2>
+                    <p class="mx-auto mt-4 max-w-xl leading-7 text-slate-400">เข้าสู่พื้นที่ทำงาน หรืออ่านเอกสารโครงการเพื่อเตรียมระบบก่อนใช้งาน</p>
+                    <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><a href="register.html" class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500">สมัครใช้งาน</a><a href="https://github.com/MaaeYeng2517/maaebot" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-700 px-6 py-3 font-semibold text-slate-200 transition hover:bg-white/5">ดูเอกสารโครงการ ↗</a></div>
+                </div>
+            </section>
         </main>
-        
-        <footer class="max-w-7xl mx-auto px-8 py-8 text-center text-sm text-gray-500 border-t border-gray-800">
-            <p>© 2026 MaaeBot AI Intelligence Platform. All rights reserved.</p>
+
+        <footer class="border-t border-slate-800/80">
+            <div class="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between">
+                <div><p class="font-semibold text-slate-300">MaaeBot</p><p class="mt-1">แพลตฟอร์ม AI สำหรับการทำงานที่ควบคุมได้</p></div>
+                <div class="flex flex-wrap gap-x-6 gap-y-2"><a class="hover:text-white" href="login.html">เข้าสู่ระบบ</a><a class="hover:text-white" href="register.html">สมัครใช้งาน</a><a class="hover:text-white" href="https://github.com/MaaeYeng2517/maaebot" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+                <p>© 2026 MaaeBot</p>
+            </div>
         </footer>
     </div>
 </body>
