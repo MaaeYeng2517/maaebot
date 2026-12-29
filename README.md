@@ -1,100 +1,118 @@
-# 🤖 MaaeBot AI Intelligence Monitoring System
+# 🤖 MaaeBot - AI Intelligence Platform
 
-ระบบเฝ้าดูและวิเคราะห์ข้อมูลอัจฉริยะ ทำงานอัตโนมัติ 24 ชั่วโมง
+> **Intelligence in Your Control** - แพลตฟอร์ม AI อัจฉริยะ ที่ทำงานอยู่บนโครงสร้างพื้นฐานของคุณเอง ปลอดภัย เป็นส่วนตัว และปรับแต่งได้เต็มที่
+
+---
 
 ## ✨ คุณสมบัติหลัก
 
-- 🔍 **รวบรวมข้อมูลอัตโนมัติ** จาก RSS Feed และแหล่งข้อมูลออนไลน์
-- 🧠 **วิเคราะห์ด้วย AI** จัดหมวดหมู่ ประเมินความสำคัญ และสรุปเนื้อหา
-- 📊 **ระบบรายงานอัตโนมัติ** รายงานประจำวัน สัปดาห์ เดือน
-- 📱 **Telegram Bot Interface** ควบคุมระบบผ่านแชท
-- ⏰ **Scheduler อัตโนมัติ** ทำงานตามกำหนดเวลา
-- 🔔 **แจ้งเตือนอัตโนมัติ** เมื่อพบเหตุการณ์สำคัญ
+|  | คุณสมบัติ | คำอธิบาย |
+|---|-----------|----------|
+| 🏠 | **Local AI** | รันทั้งหมดบนเครื่องของคุณ ไม่มีการเรียก API ภายนอก ข้อมูลไม่ออกจากระบบ |
+| 🔒 | **Private & Secure** | ข้อมูลของคุณเป็นส่วนตัว การเข้ารหัสตั้งแต่ต้นทาง ถูกโฮสต์เอง ไม่มีการแชร์ข้อมูลกับบุคคลที่สาม |
+| ⚡ | **Full Stack** | แพลตฟอร์มครบวงจร รวมถึงหน้าแชท การจัดการโมเดล การเฝ้าดู และแดชบอร์ดผู้ดูแลระบบ |
+| 📊 | **Dashboard** | แดชบอร์ดสวยงาม แสดงสถานะการทำงานของระบบทั้งหมดแบบเรียลไทม์ |
+| 💬 | **AI Chat** | อินเทอร์เฟซแชทที่รองรับ Markdown แสดงผลสวยงาม แยกหัวข้อหลัก หัวข้อย่อย รายการ โค้ด ได้ชัดเจน |
+| 🔐 | **Authentication** | ระบบเข้าสู่ระบบที่ปลอดภัย ตรวจสอบสิทธิ์ก่อนเข้าใช้งานทุกหน้า |
 
-## 🚀 การติดตั้งด้วยตัวเอง
+---
 
-### ขั้นตอนที่ 1: ติดตั้ง Dependencies
+## 🏗️ สถาปัตยกรรมระบบ
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        🌐 Frontend (Port 8000)              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Landing  │  │  Login   │  │ Dashboard│  │ Chat UI  │   │
+│  │  Page    │  │  Page    │  │          │  │          │   │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
+└──────────────────────────────────┬──────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      ⚙️ Backend (Port 3001)                │
+│  Node.js + Express API Server เชื่อมต่อกับ Ollama          │
+└──────────────────────────────────┬──────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      🧠 AI Engine (Port 11434)             │
+│  Ollama API รันโมเดล AI ในเครื่อง (llama3, phi3, etc.)    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🚀 เริ่มต้นใช้งาน
+
+### ขั้นตอนที่ 1: ติดตั้ง Ollama ก่อน
+
+ดาวน์โหลดและติดตั้ง Ollama จาก https://ollama.com/
 
 ```bash
-pip install -r requirements.txt
+# ดาวน์โหลดโมเดล AI ที่ต้องการ
+ollama pull llama3
+ollama pull phi3
 ```
 
-### ขั้นตอนที่ 2: ตั้งค่า Environment Variables
-
-คัดลอกไฟล์ `.env.example` เป็น `.env` แล้วแก้ไขค่า:
+### ขั้นตอนที่ 2: รัน Backend Server
 
 ```bash
-cp .env.example .env
+cd backend
+npm install
+node server.js
 ```
 
-แก้ไขค่าในไฟล์ `.env`:
-- `OPENAI_API_KEY` - API Key จาก OpenAI
-- `TELEGRAM_BOT_TOKEN` - Token จาก @BotFather
-- `ADMIN_CHAT_IDS` - Chat ID ของผู้ดูแลระบบ
-
-### ขั้นตอนที่ 3: รันระบบ
+### ขั้นตอนที่ 3: เปิด Frontend
 
 ```bash
-python main.py
+cd ai-intelligence-platform/dashboard
+python3 -m http.server 8000
 ```
 
-## 🐳 การติดตั้งด้วย Docker
+### ขั้นตอนที่ 4: เข้าใช้งานระบบ
 
-```bash
-docker-compose up -d
+เปิดเบราว์เซอร์ไปที่:
+```
+http://localhost:8000/ai-intelligence-platform/dashboard/index.html
 ```
 
-## 📱 คำสั่ง Telegram Bot
+ข้อมูลเข้าสู่ระบบ Demo:
+- **Email:** admin@maaebot.com
+- **Password:** admin123
 
-| คำสั่ง | คำอธิบาย |
-|--------|-----------|
-| `/start` | เริ่มต้นใช้งานระบบ |
-| `/help` | แสดงคำสั่งทั้งหมด |
-| `/status` | สถานะการทำงานของระบบ |
-| `/news` | แสดงข่าวล่าสุด |
-| `/report` | รายงานประจำวัน |
-| `/run` | เรียกรันการรวบรวมข้อมูลทันที |
+---
 
-## 📁 โครงสร้างโปรเจกต์
+## 📱 หน้าเว็บในระบบ
 
-```
-maaebot/
-├── main.py              # Entry point หลักของระบบ
-├── database.py          # Database Schema และ Models
-├── collector.py         # Data Collection Engine
-├── analyzer.py          # AI Analysis Engine
-├── telegram_bot.py      # Telegram Bot Interface
-├── scheduler.py         # Task Scheduler
-├── requirements.txt     # Python Dependencies
-├── .env.example         # ตัวอย่างการตั้งค่า
-├── Dockerfile           # Docker Image
-└── docker-compose.yml   # Docker Compose Configuration
-```
+| หน้า | URL | คำอธิบาย |
+|------|-----|-----------|
+| 🏠 Landing Page | /ai-intelligence-platform/dashboard/index.html | หน้าแรกแนะนำคุณสมบัติของระบบ |
+| 🔐 Login Page | /ai-intelligence-platform/dashboard/login.html | หน้าเข้าสู่ระบบ |
+| 📊 Dashboard | /ai-intelligence-platform/dashboard/dashboard.html | แดชบอร์ดหลักแสดงสถานะระบบ |
+| 💬 AI Chat | /ai-intelligence-platform/dashboard/chat.html | หน้าแชทกับ AI |
 
-## 🛠 เทคโนโลยีที่ใช้
+---
 
-- **Python 3.12+** - ภาษาโปรแกรมหลัก
-- **SQLAlchemy** - ORM สำหรับฐานข้อมูล
-- **OpenAI GPT-4o-mini** - AI วิเคราะห์ข้อมูล
-- **aiogram 3.x** - Telegram Bot Framework
-- **APScheduler** - ระบบตารางเวลา
-- **SQLite/PostgreSQL** - ฐานข้อมูล
+## 🛠️ เทคโนโลยีที่ใช้
 
-## ⏰ ตารางเวลาการทำงานเริ่มต้น
+| ส่วน | เทคโนโลยี |
+|------|-----------|
+| Frontend | HTML + Tailwind CSS + JavaScript |
+| Backend | Node.js + Express |
+| AI Engine | Ollama API |
+| Database | SQLite |
+| UI Icons | Lucide Icons |
+| Markdown Renderer | marked.js |
 
-- **ทุก 15 นาที** - รวบรวมข่าวใหม่จากแหล่งข้อมูล
-- **ทุก 20 นาที** - ประมวลผลและวิเคราะห์บทความด้วย AI
-- **08:00 น.** - ส่งรายงานประจำเช้า
-- **12:00 น.** - ส่งรายงานกลางวัน
-- **18:00 น.** - ส่งรายงานประจำเย็น
+---
 
-## 🔒 ความปลอดภัย
+## 📝 คำอธิบายระบบโดยย่อ
 
-- เก็บ Secrets ใน Environment Variables เท่านั้น
-- จำกัดสิทธิ์ผู้ใช้ Telegram
-- มีระบบป้องกันการแจ้งเตือนซ้ำ
-- ตรวจสอบข้อมูลนำเข้าทุกครั้ง
+MaaeBot คือแพลตฟอร์ม AI อัจฉริยะที่ออกแบบมาเพื่อรันทั้งหมดบนเครื่องของคุณเอง ไม่ต้องพึ่งบริการ AI ภายนอก ทำให้ข้อมูลทั้งหมดเป็นส่วนตัวและปลอดภัย ระบบมีหน้าเว็บที่สวยงามใช้งานง่าย รองรับการแสดงผล Markdown ในหน้าแชท มีระบบเข้าสู่ระบบและตรวจสอบสิทธิ์ก่อนเข้าใช้งานทุกหน้า สามารถขยายคุณสมบัติเพิ่มเติมได้ในอนาคต เช่น การจัดการโมเดล การเฝ้าดูสถานะ และการตั้งค่าระบบ
 
-## 📝 หมายเหตุ
+---
 
-ระบบนี้ออกแบบมาสำหรับการเฝ้าดูข้อมูลและวิเคราะห์เหตุการณ์แบบอัตโนมัติ โปรดใช้งานอย่างมีความรับผิดชอบและเคารพกฎหมายเกี่ยวกับการเข้าถึงข้อมูลสาธารณะ
+## 📄 ใบอนุญาต
+
+© 2026 MaaeBot AI Intelligence Platform. All rights reserved.
