@@ -29,6 +29,14 @@
                     <i data-lucide="server" class="w-5 h-5"></i>
                     <span>Servers</span>
                 </button>
+                <button onclick="showPage('users')" id="nav-users" class="sidebar-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Users</span>
+                </button>
+                <button onclick="showPage('customers')" id="nav-customers" class="sidebar-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-all">
+                    <i data-lucide="building" class="w-5 h-5"></i>
+                    <span>Customers</span>
+                </button>
                 <button onclick="showPage('aiplatform')" id="nav-aiplatform" class="sidebar-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-all">
                     <i data-lucide="brain" class="w-5 h-5"></i>
                     <span>AI Platform</span>
@@ -57,31 +65,35 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-400">Total Articles</span>
-                            <i data-lucide="file-text" class="w-6 h-6 text-blue-500"></i>
+                            <span class="text-gray-400">System Users</span>
+                            <i data-lucide="users" class="w-6 h-6 text-blue-500"></i>
                         </div>
-                        <p class="text-3xl font-bold">1,247</p>
+                        <p class="text-3xl font-bold">847 / 1,000</p>
+                        <p class="text-xs text-gray-400 mt-2">Active: 723 (72%)</p>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-400">Active Agents</span>
-                            <i data-lucide="bot" class="w-6 h-6 text-green-500"></i>
+                            <span class="text-gray-400">Total Customers</span>
+                            <i data-lucide="building" class="w-6 h-6 text-green-500"></i>
                         </div>
-                        <p class="text-3xl font-bold">5</p>
+                        <p class="text-3xl font-bold">89,234 / 100K</p>
+                        <p class="text-xs text-gray-400 mt-2">Active: 67,432 (67%)</p>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-400">Data Sources</span>
-                            <i data-lucide="rss" class="w-6 h-6 text-yellow-500"></i>
+                            <span class="text-gray-400">Requests/day</span>
+                            <i data-lucide="zap" class="w-6 h-6 text-yellow-500"></i>
                         </div>
-                        <p class="text-3xl font-bold">12</p>
+                        <p class="text-3xl font-bold">2.4M</p>
+                        <p class="text-xs text-gray-400 mt-2">Avg: 28 req/sec</p>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-400">Alerts</span>
-                            <i data-lucide="alert-triangle" class="w-6 h-6 text-red-500"></i>
+                            <span class="text-gray-400">System Load</span>
+                            <i data-lucide="activity" class="w-6 h-6 text-purple-500"></i>
                         </div>
-                        <p class="text-3xl font-bold">3</p>
+                        <p class="text-3xl font-bold">68%</p>
+                        <p class="text-xs text-gray-400 mt-2">Capacity: 82%</p>
                     </div>
                 </div>
 
@@ -222,10 +234,13 @@
                                 Running
                             </span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex gap-3 flex-wrap">
                             <a href="http://localhost:9000" target="_blank" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">Dashboard</a>
-                            <button onclick="showServerDetail('N01')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="startServer('N01')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N01')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N01')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N01')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="showServerDetail('N01')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
@@ -242,10 +257,13 @@
                                 Training
                             </span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex gap-3 flex-wrap">
                             <a href="http://localhost:8001/docs" target="_blank" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">API Docs</a>
-                            <button onclick="showServerDetail('N02')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop Training</button>
+                            <button onclick="startServer('N02')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N02')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N02')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N02')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="showServerDetail('N02')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
@@ -262,10 +280,13 @@
                                 Running
                             </span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex gap-3 flex-wrap">
                             <a href="http://localhost:8002/docs" target="_blank" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">API Docs</a>
-                            <button onclick="showServerDetail('N03')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="startServer('N03')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N03')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N03')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N03')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="showServerDetail('N03')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
@@ -282,10 +303,13 @@
                                 Running
                             </span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex gap-3 flex-wrap">
                             <a href="http://localhost:8000/docs" target="_blank" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">API Docs</a>
-                            <button onclick="showServerDetail('N04')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="startServer('N04')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N04')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N04')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N04')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="showServerDetail('N04')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
@@ -302,9 +326,13 @@
                                 Syncing
                             </span>
                         </div>
-                        <div class="flex gap-3">
-                            <button onclick="showServerDetail('N05')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Backup Now</button>
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="startServer('N05')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N05')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N05')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N05')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="backupServer('N05')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Backup</button>
+                            <button onclick="showServerDetail('N05')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
@@ -321,10 +349,14 @@
                                 Running
                             </span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex gap-3 flex-wrap">
                             <a href="http://localhost:9001" target="_blank" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">Monitoring</a>
-                            <button onclick="showServerDetail('N06')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">View Details</button>
-                            <button class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Create Snapshot</button>
+                            <button onclick="startServer('N06')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Start</button>
+                            <button onclick="stopServer('N06')" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition-all">Stop</button>
+                            <button onclick="restartServer('N06')" class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart</button>
+                            <button onclick="openTerminal('N06')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Terminal</button>
+                            <button onclick="snapshotServer('N06')" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition-all">Snapshot</button>
+                            <button onclick="showServerDetail('N06')" class="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Details</button>
                         </div>
                     </div>
                 </div>
@@ -365,22 +397,198 @@
                         <a id="server-api-link" href="http://localhost:9000" target="_blank" class="px-4 py-3 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all text-center">
                             Dashboard
                         </a>
-                        <button class="px-4 py-3 bg-green-600 rounded-lg hover:bg-green-700 transition-all">
+                        <button onclick="healthCheckServer()" class="px-4 py-3 bg-green-600 rounded-lg hover:bg-green-700 transition-all">
                             Health Check
                         </button>
-                        <button class="px-4 py-3 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">
+                        <button onclick="restartCurrentServer()" class="px-4 py-3 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">
                             Restart
                         </button>
-                        <button class="px-4 py-3 bg-red-600 rounded-lg hover:bg-red-700 transition-all">
+                        <button onclick="stopCurrentServer()" class="px-4 py-3 bg-red-600 rounded-lg hover:bg-red-700 transition-all">
                             Stop
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
-                    <h3 class="font-semibold mb-4">Server Logs</h3>
-                    <div class="bg-gray-900 p-4 rounded-lg font-mono text-sm text-green-400 h-64 overflow-y-auto" id="server-logs">
+                <div class="bg-gray-800 p-2 rounded-xl border border-gray-700 mb-6 flex gap-2 overflow-x-auto">
+                    <button onclick="switchServerTab('overview')" id="tab-overview" class="px-4 py-2 rounded-lg bg-blue-600 text-white transition-all whitespace-nowrap">Overview</button>
+                    <button onclick="switchServerTab('processes')" id="tab-processes" class="px-4 py-2 rounded-lg hover:bg-gray-700 transition-all whitespace-nowrap">Processes</button>
+                    <button onclick="switchServerTab('terminal')" id="tab-terminal" class="px-4 py-2 rounded-lg hover:bg-gray-700 transition-all whitespace-nowrap">Terminal</button>
+                    <button onclick="switchServerTab('logs')" id="tab-logs" class="px-4 py-2 rounded-lg hover:bg-gray-700 transition-all whitespace-nowrap">Logs</button>
+                    <button onclick="switchServerTab('settings')" id="tab-settings" class="px-4 py-2 rounded-lg hover:bg-gray-700 transition-all whitespace-nowrap">Settings</button>
+                </div>
+
+                <div id="panel-overview" class="server-panel">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6">
+                        <h3 class="font-semibold mb-4">User Access Statistics</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-gray-900 p-4 rounded-lg">
+                            <p class="text-gray-400 text-xs mb-1">Total Active Users</p>
+                            <p id="server-total-users" class="text-2xl font-bold text-blue-400">247</p>
+                        </div>
+                        <div class="bg-gray-900 p-4 rounded-lg">
+                            <p class="text-gray-400 text-xs mb-1">Admin Users</p>
+                            <p id="server-admin-users" class="text-2xl font-bold text-purple-400">12</p>
+                        </div>
+                        <div class="bg-gray-900 p-4 rounded-lg">
+                            <p class="text-gray-400 text-xs mb-1">Premium Customers</p>
+                            <p id="server-premium-customers" class="text-2xl font-bold text-yellow-400">89</p>
+                        </div>
+                        <div class="bg-gray-900 p-4 rounded-lg">
+                            <p class="text-gray-400 text-xs mb-1">Free Users</p>
+                            <p id="server-free-users" class="text-2xl font-bold text-gray-400">146</p>
+                        </div>
                     </div>
+                    
+                    <h4 class="font-medium mb-3 text-sm text-gray-300">Usage by Tier</h4>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center justify-between bg-gray-900 p-3 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3 h-3 bg-purple-400 rounded-full"></span>
+                                <span class="text-sm">Admin Tier</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-purple-400 h-2 rounded-full" style="width: 12%"></div>
+                                </div>
+                                <span class="text-sm font-medium w-16 text-right">12 users</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-900 p-3 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3 h-3 bg-yellow-400 rounded-full"></span>
+                                <span class="text-sm">Enterprise Tier</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 35%"></div>
+                                </div>
+                                <span class="text-sm font-medium w-16 text-right">89 users</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-900 p-3 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3 h-3 bg-blue-400 rounded-full"></span>
+                                <span class="text-sm">Pro Tier</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-blue-400 h-2 rounded-full" style="width: 24%"></div>
+                                </div>
+                                <span class="text-sm font-medium w-16 text-right">58 users</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-gray-900 p-3 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3 h-3 bg-gray-400 rounded-full"></span>
+                                <span class="text-sm">Free Tier</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-gray-400 h-2 rounded-full" style="width: 59%"></div>
+                                </div>
+                                <span class="text-sm font-medium w-16 text-right">88 users</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 class="font-medium mb-3 text-sm text-gray-300">Top Active Users</h4>
+                    <div class="space-y-2 max-h-64 overflow-y-auto" id="server-top-users">
+                    </div>
+                </div>
+
+                <div id="panel-processes" class="server-panel hidden">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold">Running Processes</h3>
+                            <button onclick="loadProcesses()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all text-sm">Refresh</button>
+                        </div>
+                        <div class="space-y-2 max-h-96 overflow-y-auto" id="server-processes"></div>
+                    </div>
+                </div>
+
+                <div id="panel-terminal" class="server-panel hidden">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6">
+                        <h3 class="font-semibold mb-4">Server Terminal</h3>
+                        <div id="terminal-output" class="bg-gray-900 p-4 rounded-lg font-mono text-sm h-80 overflow-y-auto mb-4 border border-gray-700">
+                            <div class="text-green-400">Server N01 connected</div>
+                            <div class="text-gray-400">Type 'help' for available commands</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="text-green-400 font-mono">$</span>
+                            <input type="text" id="terminal-input" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 font-mono" placeholder="Enter command..." onkeypress="if(event.key==='Enter')sendTerminalCommand()">
+                            <button onclick="sendTerminalCommand()" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">Execute</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-logs" class="server-panel hidden">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold">Server Logs</h3>
+                            <div class="flex gap-2">
+                                <select id="log-filter" class="bg-gray-900 border border-gray-700 rounded px-2 py-1 text-sm">
+                                    <option value="all">All</option>
+                                    <option value="error">Errors</option>
+                                    <option value="warn">Warnings</option>
+                                    <option value="info">Info</option>
+                                </select>
+                                <button onclick="loadLogs()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all text-sm">Refresh</button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 p-4 rounded-lg font-mono text-sm h-64 overflow-y-auto" id="server-logs-display"></div>
+                    </div>
+                </div>
+
+                <div id="panel-settings" class="server-panel hidden">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6">
+                        <h3 class="font-semibold mb-4">Server Configuration</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Server Name</label>
+                            <input type="text" id="config-name" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Role</label>
+                            <select id="config-role" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                                <option value="control">Control Plane</option>
+                                <option value="gpu">GPU Worker</option>
+                                <option value="app">Application</option>
+                                <option value="data">Database</option>
+                                <option value="storage">Storage</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Port</label>
+                                <input type="number" id="config-port" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Max CPU %</label>
+                                <input type="number" id="config-max-cpu" value="90" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Max Memory (GB)</label>
+                                <input type="number" id="config-max-mem" value="64" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Max GPU %</label>
+                                <input type="number" id="config-max-gpu" value="95" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Environment Variables</label>
+                            <textarea id="config-env-vars" rows="4" class="w-full bg-gray-900 border border-gray-600 rounded-lg px-4 py-3 font-mono text-sm">DEBUG=false
+LOG_LEVEL=info
+MAX_WORKERS=4</textarea>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="saveServerConfig()" class="px-6 py-3 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">Save Configuration</button>
+                            <button onclick="restartServerFromConfig()" class="px-6 py-3 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition-all">Restart Server</button>
+                        </div>
+                    </div>
+                </div>
                 </div>
             </div>
 
@@ -421,6 +629,160 @@
                             <span class="px-2 py-1 bg-yellow-600 text-xs rounded-full">Processing</span>
                         </div>
                         <p class="text-gray-400 text-sm">Generates insights and alerts</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-users" class="page hidden">
+                <div class="flex items-center justify-between mb-8">
+                    <h1 class="text-3xl font-bold">User Management</h1>
+                    <button onclick="openUserModal()" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        Add User
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Total Users</p>
+                        <p class="text-3xl font-bold">847 / 1,000</p>
+                        <div class="w-full bg-gray-700 rounded-full h-2 mt-3">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: 84.7%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Active Today</p>
+                        <p class="text-3xl font-bold text-green-400">723</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Admins</p>
+                        <p class="text-3xl font-bold text-purple-400">12</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">New This Week</p>
+                        <p class="text-3xl font-bold text-yellow-400">47</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 mb-6">
+                    <div class="flex gap-3 flex-wrap">
+                        <input type="text" id="user-search" placeholder="Search users..." class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-4 py-2 min-w-[200px]" oninput="filterUsers()">
+                        <select id="user-role-filter" class="bg-gray-900 border border-gray-600 rounded-lg px-4 py-2" onchange="filterUsers()">
+                            <option value="">All Roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="user">User</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                        <select id="user-status-filter" class="bg-gray-900 border border-gray-600 rounded-lg px-4 py-2" onchange="filterUsers()">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-900">
+                                <tr>
+                                    <th class="text-left p-4 text-gray-400 text-sm">User</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Role</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Status</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Last Login</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-gray-700 flex items-center justify-between">
+                        <p class="text-sm text-gray-400">Showing 1-20 of 847 users</p>
+                        <div class="flex gap-2">
+                            <button onclick="prevUserPage()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Prev</button>
+                            <span class="px-3 py-1 bg-blue-600 rounded-lg">1</span>
+                            <button onclick="nextUserPage()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-customers" class="page hidden">
+                <div class="flex items-center justify-between mb-8">
+                    <h1 class="text-3xl font-bold">Customer Management</h1>
+                    <button onclick="openCustomerModal()" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        Add Customer
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Total Customers</p>
+                        <p class="text-3xl font-bold">89,234 / 100K</p>
+                        <div class="w-full bg-gray-700 rounded-full h-2 mt-3">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 89.2%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Active</p>
+                        <p class="text-3xl font-bold text-green-400">67,432</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">Trial</p>
+                        <p class="text-3xl font-bold text-yellow-400">12,847</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <p class="text-gray-400 text-sm mb-2">MRR</p>
+                        <p class="text-3xl font-bold text-purple-400">$2.4M</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 mb-6">
+                    <div class="flex gap-3 flex-wrap">
+                        <input type="text" id="customer-search" placeholder="Search customers..." class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-4 py-2 min-w-[200px]" oninput="filterCustomers()">
+                        <select id="customer-plan-filter" class="bg-gray-900 border border-gray-600 rounded-lg px-4 py-2" onchange="filterCustomers()">
+                            <option value="">All Plans</option>
+                            <option value="enterprise">Enterprise</option>
+                            <option value="business">Business</option>
+                            <option value="pro">Pro</option>
+                            <option value="starter">Starter</option>
+                        </select>
+                        <select id="customer-status-filter" class="bg-gray-900 border border-gray-600 rounded-lg px-4 py-2" onchange="filterCustomers()">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="trial">Trial</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-900">
+                                <tr>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Customer</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Plan</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Status</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Requests/mo</th>
+                                    <th class="text-left p-4 text-gray-400 text-sm">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-gray-700 flex items-center justify-between">
+                        <p class="text-sm text-gray-400">Showing 1-20 of 89,234 customers</p>
+                        <div class="flex gap-2">
+                            <button onclick="prevCustomerPage()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Prev</button>
+                            <span class="px-3 py-1 bg-blue-600 rounded-lg">1</span>
+                            <button onclick="nextCustomerPage()" class="px-3 py-1 bg-gray-700 rounded-lg hover:bg-gray-600 transition-all">Next</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -515,7 +877,166 @@
         </div>
     </div>
 
+    <div id="terminal-modal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-xl w-full max-w-4xl max-h-[80vh] flex flex-col border border-gray-700">
+            <div class="flex items-center justify-between p-4 border-b border-gray-700">
+                <h3 class="font-semibold" id="terminal-title">Terminal - N01</h3>
+                <button onclick="closeTerminal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-gray-900 p-4 font-mono text-sm text-green-400 overflow-y-auto" id="terminal-output">
+                <p>Connected to server...</p>
+                <p>Type a command and press Enter to execute</p>
+                <p>---</p>
+            </div>
+            <div class="p-4 border-t border-gray-700 flex gap-2">
+                <input type="text" id="terminal-input" placeholder="Enter command..." class="flex-1 bg-gray-900 border border-gray-600 rounded-lg px-4 py-2 text-green-400 font-mono" onkeypress="handleTerminalKeypress(event)">
+                <button onclick="executeCommand()" class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-all">Execute</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        let currentServerTab = 'overview';
+        let currentServerId = 'N01';
+
+        const serverProcesses = {
+            'N01': [
+                { pid: 1234, name: 'node', cpu: 23, mem: 45, status: 'running' },
+                { pid: 1235, name: 'python', cpu: 15, mem: 32, status: 'running' },
+                { pid: 1236, name: 'redis-server', cpu: 5, mem: 12, status: 'running' },
+                { pid: 1237, name: 'postgres', cpu: 8, mem: 67, status: 'running' },
+                { pid: 1238, name: 'nginx', cpu: 2, mem: 8, status: 'running' }
+            ],
+            'N02': [
+                { pid: 2100, name: 'vllm', cpu: 78, mem: 120, status: 'running' },
+                { pid: 2101, name: 'python', cpu: 12, mem: 45, status: 'running' }
+            ]
+        };
+
+        const serverLogs = {
+            'N01': [
+                { time: '14:32:15', level: 'info', message: 'Server started successfully' },
+                { time: '14:32:20', level: 'info', message: 'Connected to database' },
+                { time: '14:33:01', level: 'warn', message: 'High memory usage detected' },
+                { time: '14:35:12', level: 'info', message: 'User admin logged in' },
+                { time: '14:40:00', level: 'error', message: 'Failed to connect to external API' },
+                { time: '14:40:05', level: 'info', message: 'Retrying connection...' },
+                { time: '14:40:10', level: 'info', message: 'Connection restored' }
+            ]
+        };
+
+        function switchServerTab(tabName) {
+            currentServerTab = tabName;
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('hover:bg-gray-700');
+            });
+            const activeTab = document.getElementById('tab-' + tabName);
+            if (activeTab) {
+                activeTab.classList.add('bg-blue-600', 'text-white');
+                activeTab.classList.remove('hover:bg-gray-700');
+            }
+            document.querySelectorAll('.server-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const activePanel = document.getElementById('panel-' + tabName);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+            if (tabName === 'processes') loadProcesses();
+            if (tabName === 'logs') loadLogs();
+        }
+
+        function loadProcesses() {
+            const processes = serverProcesses[currentServerId] || [];
+            const container = document.getElementById('server-processes');
+            if (container) {
+                const levelColors = { running: 'text-green-400', stopped: 'text-red-400' };
+                container.innerHTML = processes.map(p => `
+                    <div class="bg-gray-900 p-3 rounded-lg flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-gray-400 w-16">PID ${p.pid}</span>
+                            <span class="font-mono text-sm">${p.name}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs">CPU ${p.cpu}%</span>
+                            <span class="text-xs">MEM ${p.mem}MB</span>
+                            <button onclick="killProcess(${p.pid})" class="px-2 py-1 bg-red-600 rounded text-xs hover:bg-red-700">Kill</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function killProcess(pid) {
+            alert('Killing process ' + pid);
+        }
+
+        function loadLogs() {
+            const logs = serverLogs[currentServerId] || [];
+            const filter = document.getElementById('log-filter')?.value || 'all';
+            const container = document.getElementById('server-logs-display');
+            if (container) {
+                const levelColors = { error: 'text-red-400', warn: 'text-yellow-400', info: 'text-blue-400' };
+                container.innerHTML = logs.filter(l => filter === 'all' || l.level === filter).map(l => `
+                    <div class="${levelColors[l.level]}">[${l.time}] [${l.level.toUpperCase()}] ${l.message}</div>
+                `).join('');
+            }
+        }
+
+        function sendTerminalCommand() {
+            const input = document.getElementById('terminal-input');
+            const output = document.getElementById('terminal-output');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            output.innerHTML += `<div class="text-white">$ ${cmd}</div>`;
+            if (cmd === 'help') {
+                output.innerHTML += `<div class="text-gray-400">Available commands: status, ps, df, top, logs, clear</div>`;
+            } else if (cmd === 'status') {
+                output.innerHTML += `<div class="text-green-400">Server N01 is running - All services healthy</div>`;
+            } else if (cmd === 'clear') {
+                output.innerHTML = '';
+            } else {
+                output.innerHTML += `<div class="text-gray-400">Executing: ${cmd}...</div>`;
+            }
+            input.value = '';
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function healthCheckServer() {
+            alert('Running health check... All systems operational');
+        }
+
+        function restartCurrentServer() {
+            if (confirm('Are you sure you want to restart this server?')) {
+                alert('Restarting server ' + currentServerId + '...');
+            }
+        }
+
+        function stopCurrentServer() {
+            if (confirm('Are you sure you want to stop this server?')) {
+                alert('Stopping server ' + currentServerId + '...');
+            }
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('user-search').value.toLowerCase();
+            const tier = document.getElementById('user-tier-filter').value;
+            const status = document.getElementById('user-status-filter').value;
+            const count = document.getElementById('user-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 200 + 600)} users matching your criteria`;
+        }
+
+        function filterCustomers() {
+            const search = document.getElementById('customer-search').value.toLowerCase();
+            const plan = document.getElementById('customer-tier-filter').value;
+            const status = document.getElementById('customer-status-filter').value;
+            const count = document.getElementById('customer-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 5000 + 80000)} customers matching your criteria`;
+        }
+
         lucide.createIcons();
 
         const serverConfig = {
@@ -645,6 +1166,8 @@
         }
 
         function showServerDetail(serverId) {
+            currentServerId = serverId;
+            currentServerTab = 'overview';
             const config = serverConfig[serverId];
             document.getElementById('server-node-id').textContent = config.nodeId;
             document.getElementById('server-detail-title').textContent = config.name;
@@ -655,8 +1178,22 @@
             document.getElementById('server-status-text').className = `text-xl font-bold text-${config.statusColor}-400`;
             document.getElementById('server-status-indicator').className = `w-3 h-3 bg-${config.statusColor}-400 rounded-full animate-pulse`;
             
-            const logContainer = document.getElementById('server-logs');
-            logContainer.innerHTML = config.logs.map(log => `<p>${log}</p>`).join('');
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('hover:bg-gray-700');
+            });
+            const overviewTab = document.getElementById('tab-overview');
+            if (overviewTab) {
+                overviewTab.classList.add('bg-blue-600', 'text-white');
+                overviewTab.classList.remove('hover:bg-gray-700');
+            }
+            document.querySelectorAll('.server-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const overviewPanel = document.getElementById('panel-overview');
+            if (overviewPanel) {
+                overviewPanel.classList.remove('hidden');
+            }
             
             showPage('server-detail');
         }
@@ -785,6 +1322,682 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30`
             localStorage.removeItem('maeebot_loggedin');
             window.location.href = '/index.html';
         }
+
+        let currentTerminalServer = null;
+
+        function startServer(nodeId) {
+            alert('Starting server ' + nodeId + '...');
+            updateServerStatus(nodeId, 'online');
+        }
+
+        function stopServer(nodeId) {
+            alert('Stopping server ' + nodeId + '...');
+            updateServerStatus(nodeId, 'stopped');
+        }
+
+        function restartServer(nodeId) {
+            alert('Restarting server ' + nodeId + '...');
+            updateServerStatus(nodeId, 'restarting');
+        }
+
+        function backupServer(nodeId) {
+            alert('Starting backup for ' + nodeId + '...');
+        }
+
+        function snapshotServer(nodeId) {
+            alert('Creating snapshot for ' + nodeId + '...');
+        }
+
+        function updateServerStatus(nodeId, status) {
+            console.log('Server ' + nodeId + ' status: ' + status);
+        }
+
+        function openTerminal(nodeId) {
+            currentTerminalServer = nodeId;
+            document.getElementById('terminal-title').textContent = 'Terminal - ' + nodeId;
+            document.getElementById('terminal-modal').classList.remove('hidden');
+            document.getElementById('terminal-input').focus();
+        }
+
+        function closeTerminal() {
+            document.getElementById('terminal-modal').classList.add('hidden');
+            currentTerminalServer = null;
+        }
+
+        function handleTerminalKeypress(event) {
+            if (event.key === 'Enter') {
+                executeCommand();
+            }
+        }
+
+        function executeCommand() {
+            const input = document.getElementById('terminal-input');
+            const output = document.getElementById('terminal-output');
+            const command = input.value.trim();
+            
+            if (!command) return;
+            
+            output.innerHTML += '<p class="text-blue-400">$ ' + command + '</p>';
+            
+            setTimeout(() => {
+                output.innerHTML += '<p class="text-gray-400">Executing command on ' + currentTerminalServer + '...</p>';
+                output.scrollTop = output.scrollHeight;
+            }, 500);
+            
+            input.value = '';
+        }
+
+        let currentServerNodeId = null;
+
+        function showServerDetail(nodeId) {
+            currentServerNodeId = nodeId;
+            const config = serverConfig[nodeId];
+            if (!config) return;
+            
+            document.getElementById('server-node-id').textContent = nodeId;
+            document.getElementById('server-detail-title').textContent = config.name;
+            document.getElementById('server-status-text').textContent = config.status;
+            document.getElementById('server-port').textContent = config.port;
+            document.getElementById('server-uptime').textContent = config.uptime;
+            
+            document.getElementById('config-name').value = config.name;
+            document.getElementById('config-port').value = config.port;
+            document.getElementById('config-max-cpu').value = '90';
+            document.getElementById('config-max-mem').value = '64';
+            document.getElementById('config-max-gpu').value = '95';
+            
+            loadServerUserData(nodeId);
+            showPage('server-detail');
+        }
+
+        function saveServerConfig() {
+            if (!currentServerNodeId) return;
+            
+            const name = document.getElementById('config-name').value;
+            const port = document.getElementById('config-port').value;
+            const maxCpu = document.getElementById('config-max-cpu').value;
+            const maxMem = document.getElementById('config-max-mem').value;
+            const maxGpu = document.getElementById('config-max-gpu').value;
+            const envVars = document.getElementById('config-env-vars').value;
+            
+            serverConfig[currentServerNodeId].name = name;
+            serverConfig[currentServerNodeId].port = port;
+            
+            alert('Configuration saved for ' + currentServerNodeId + ':\n- Name: ' + name + '\n- Port: ' + port + '\n- Max CPU: ' + maxCpu + '%\n- Max Memory: ' + maxMem + 'GB\n- Max GPU: ' + maxGpu + '%');
+        }
+
+        function restartServerFromConfig() {
+            if (!currentServerNodeId) return;
+            if (confirm('Restart server ' + currentServerNodeId + ' with new configuration?')) {
+                alert('Restarting server ' + currentServerNodeId + '...');
+                updateServerStatus(currentServerNodeId, 'restarting');
+            }
+        }
+
+        const serverUserData = {
+            'N01': [
+                { name: 'Admin System', tier: 'Admin', requests: 12450, lastActive: '2m ago', cpu: 23, memory: 45 },
+                { name: 'John Enterprise', tier: 'Enterprise', requests: 8920, lastActive: '5m ago', cpu: 18, memory: 38 },
+                { name: 'Sarah Pro', tier: 'Pro', requests: 6540, lastActive: '12m ago', cpu: 15, memory: 32 },
+                { name: 'Mike Free', tier: 'Free', requests: 2100, lastActive: '18m ago', cpu: 8, memory: 15 },
+                { name: 'Lisa Premium', tier: 'Enterprise', requests: 5890, lastActive: '25m ago', cpu: 14, memory: 29 },
+                { name: 'David Pro', tier: 'Pro', requests: 4230, lastActive: '32m ago', cpu: 11, memory: 24 },
+                { name: 'Emma Free', tier: 'Free', requests: 1890, lastActive: '45m ago', cpu: 6, memory: 12 },
+                { name: 'Chris Admin', tier: 'Admin', requests: 7890, lastActive: '1h ago', cpu: 19, memory: 41 },
+            ],
+            'N02': [
+                { name: 'Admin Backup', tier: 'Admin', requests: 9870, lastActive: '1m ago', cpu: 28, memory: 52 },
+                { name: 'Alice Enterprise', tier: 'Enterprise', requests: 7650, lastActive: '4m ago', cpu: 21, memory: 44 },
+                { name: 'Bob Pro', tier: 'Pro', requests: 5430, lastActive: '11m ago', cpu: 16, memory: 35 },
+                { name: 'Charlie Free', tier: 'Free', requests: 1980, lastActive: '21m ago', cpu: 9, memory: 18 },
+                { name: 'Diana Enterprise', tier: 'Enterprise', requests: 6120, lastActive: '28m ago', cpu: 17, memory: 36 },
+            ],
+            'N03': [
+                { name: 'Admin GPU', tier: 'Admin', requests: 15600, lastActive: '1m ago', cpu: 45, memory: 68 },
+                { name: 'AI Research Inc', tier: 'Enterprise', requests: 12300, lastActive: '3m ago', cpu: 38, memory: 62 },
+                { name: 'ML Engineer Pro', tier: 'Pro', requests: 8900, lastActive: '8m ago', cpu: 31, memory: 54 },
+            ],
+            'N04': [
+                { name: 'Admin App', tier: 'Admin', requests: 8450, lastActive: '3m ago', cpu: 22, memory: 41 },
+                { name: 'App Client A', tier: 'Enterprise', requests: 5670, lastActive: '7m ago', cpu: 16, memory: 32 },
+                { name: 'App Client B', tier: 'Pro', requests: 3450, lastActive: '15m ago', cpu: 11, memory: 22 },
+            ],
+            'N05': [
+                { name: 'Admin DB', tier: 'Admin', requests: 11200, lastActive: '1m ago', cpu: 35, memory: 72 },
+                { name: 'DB User 1', tier: 'Enterprise', requests: 7890, lastActive: '6m ago', cpu: 28, memory: 58 },
+                { name: 'DB User 2', tier: 'Pro', requests: 4560, lastActive: '14m ago', cpu: 19, memory: 41 },
+            ],
+            'N06': [
+                { name: 'Admin Storage', tier: 'Admin', requests: 6780, lastActive: '4m ago', cpu: 14, memory: 28 },
+                { name: 'Storage Client', tier: 'Enterprise', requests: 4560, lastActive: '9m ago', cpu: 11, memory: 24 },
+            ]
+        };
+
+        function loadServerUserData(nodeId) {
+            const users = serverUserData[nodeId] || [];
+            const container = document.getElementById('server-top-users');
+            container.innerHTML = '';
+            
+            users.forEach((user, index) => {
+                const tierColors = {
+                    'Admin': 'bg-purple-500',
+                    'Enterprise': 'bg-yellow-500',
+                    'Pro': 'bg-blue-500',
+                    'Free': 'bg-gray-500'
+                };
+                
+                const div = document.createElement('div');
+                div.className = 'bg-gray-900 p-3 rounded-lg hover:bg-gray-850 transition-all cursor-pointer';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold">${user.name.charAt(0)}</span>
+                            <div>
+                                <p class="text-sm font-medium">${user.name}</p>
+                                <span class="text-xs ${tierColors[user.tier]} px-2 py-0.5 rounded-full">${user.tier}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-400">${user.requests.toLocaleString()} req</p>
+                            <p class="text-xs text-gray-500">${user.lastActive}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-gray-400">CPU: ${user.cpu}%</span>
+                            <div class="w-full bg-gray-700 rounded-full h-1.5 mt-1">
+                                <div class="bg-green-400 h-1.5 rounded-full" style="width: ${user.cpu}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-gray-400">Mem: ${user.memory}%</span>
+                            <div class="w-full bg-gray-700 rounded-full h-1.5 mt-1">
+                                <div class="bg-blue-400 h-1.5 rounded-full" style="width: ${user.memory}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        const users = [];
+        const customers = [];
+        let userPage = 1;
+        let customerPage = 1;
+
+        function generateMockUsers() {
+            const roles = ['admin', 'manager', 'user', 'viewer'];
+            const statuses = ['active', 'active', 'active', 'inactive', 'pending'];
+            const firstNames = ['John', 'Jane', 'Mike', 'Sarah', 'David', 'Emma', 'Alex', 'Lisa', 'Tom', 'Anna'];
+            const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor'];
+            
+            for (let i = 1; i <= 847; i++) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                users.push({
+                    id: i,
+                    name: `${firstName} ${lastName}`,
+                    email: `user${i}@maeebot.com`,
+                    role: roles[Math.floor(Math.random() * roles.length)],
+                    status: statuses[Math.floor(Math.random() * statuses.length)],
+                    lastLogin: `${Math.floor(Math.random() * 24)}h ago`
+                });
+            }
+        }
+
+        function generateMockCustomers() {
+            const plans = ['enterprise', 'business', 'pro', 'starter'];
+            const statuses = ['active', 'active', 'active', 'trial', 'suspended'];
+            const companyNames = ['Tech Corp', 'Global Inc', 'Digital Ltd', 'Smart Co', 'Data Systems', 'Cloud Solutions', 'AI Labs', 'Web Services', 'Mobile Apps', 'Analytics Pro'];
+            
+            for (let i = 1; i <= 89234; i++) {
+                const company = companyNames[Math.floor(Math.random() * companyNames.length)];
+                customers.push({
+                    id: i,
+                    name: `${company} ${i}`,
+                    email: `contact@company${i}.com`,
+                    plan: plans[Math.floor(Math.random() * plans.length)],
+                    status: statuses[Math.floor(Math.random() * statuses.length)],
+                    requests: Math.floor(Math.random() * 100000)
+                });
+            }
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            const start = (userPage - 1) * 20;
+            const end = start + 20;
+            const pageUsers = users.slice(start, end);
+            
+            tbody.innerHTML = pageUsers.map(user => `
+                <tr class="border-t border-gray-700 hover:bg-gray-750">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm">
+                                ${user.name.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="font-medium">${user.name}</p>
+                                <p class="text-xs text-gray-400">${user.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 bg-gray-700 rounded text-xs capitalize">${user.role}</span>
+                    </td>
+                    <td class="p-4">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${user.status === 'active' ? 'bg-green-400' : user.status === 'pending' ? 'bg-yellow-400' : 'bg-red-400'}"></span>
+                            <span class="capitalize">${user.status}</span>
+                        </span>
+                    </td>
+                    <td class="p-4 text-gray-400 text-sm">${user.lastLogin}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button onclick="editUser(${user.id})" class="p-2 hover:bg-gray-700 rounded transition-all">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteUser(${user.id})" class="p-2 hover:bg-red-900/20 text-red-400 rounded transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            let currentServerTab = 'overview';
+        let currentServerId = 'N01';
+
+        const serverProcesses = {
+            'N01': [
+                { pid: 1234, name: 'node', cpu: 23, mem: 45, status: 'running' },
+                { pid: 1235, name: 'python', cpu: 15, mem: 32, status: 'running' },
+                { pid: 1236, name: 'redis-server', cpu: 5, mem: 12, status: 'running' },
+                { pid: 1237, name: 'postgres', cpu: 8, mem: 67, status: 'running' },
+                { pid: 1238, name: 'nginx', cpu: 2, mem: 8, status: 'running' }
+            ],
+            'N02': [
+                { pid: 2100, name: 'vllm', cpu: 78, mem: 120, status: 'running' },
+                { pid: 2101, name: 'python', cpu: 12, mem: 45, status: 'running' }
+            ]
+        };
+
+        const serverLogs = {
+            'N01': [
+                { time: '14:32:15', level: 'info', message: 'Server started successfully' },
+                { time: '14:32:20', level: 'info', message: 'Connected to database' },
+                { time: '14:33:01', level: 'warn', message: 'High memory usage detected' },
+                { time: '14:35:12', level: 'info', message: 'User admin logged in' },
+                { time: '14:40:00', level: 'error', message: 'Failed to connect to external API' },
+                { time: '14:40:05', level: 'info', message: 'Retrying connection...' },
+                { time: '14:40:10', level: 'info', message: 'Connection restored' }
+            ]
+        };
+
+        function switchServerTab(tabName) {
+            currentServerTab = tabName;
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('hover:bg-gray-700');
+            });
+            const activeTab = document.getElementById('tab-' + tabName);
+            if (activeTab) {
+                activeTab.classList.add('bg-blue-600', 'text-white');
+                activeTab.classList.remove('hover:bg-gray-700');
+            }
+            document.querySelectorAll('.server-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const activePanel = document.getElementById('panel-' + tabName);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+            if (tabName === 'processes') loadProcesses();
+            if (tabName === 'logs') loadLogs();
+        }
+
+        function loadProcesses() {
+            const processes = serverProcesses[currentServerId] || [];
+            const container = document.getElementById('server-processes');
+            if (container) {
+                const levelColors = { running: 'text-green-400', stopped: 'text-red-400' };
+                container.innerHTML = processes.map(p => `
+                    <div class="bg-gray-900 p-3 rounded-lg flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-gray-400 w-16">PID ${p.pid}</span>
+                            <span class="font-mono text-sm">${p.name}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs">CPU ${p.cpu}%</span>
+                            <span class="text-xs">MEM ${p.mem}MB</span>
+                            <button onclick="killProcess(${p.pid})" class="px-2 py-1 bg-red-600 rounded text-xs hover:bg-red-700">Kill</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function killProcess(pid) {
+            alert('Killing process ' + pid);
+        }
+
+        function loadLogs() {
+            const logs = serverLogs[currentServerId] || [];
+            const filter = document.getElementById('log-filter')?.value || 'all';
+            const container = document.getElementById('server-logs-display');
+            if (container) {
+                const levelColors = { error: 'text-red-400', warn: 'text-yellow-400', info: 'text-blue-400' };
+                container.innerHTML = logs.filter(l => filter === 'all' || l.level === filter).map(l => `
+                    <div class="${levelColors[l.level]}">[${l.time}] [${l.level.toUpperCase()}] ${l.message}</div>
+                `).join('');
+            }
+        }
+
+        function sendTerminalCommand() {
+            const input = document.getElementById('terminal-input');
+            const output = document.getElementById('terminal-output');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            output.innerHTML += `<div class="text-white">$ ${cmd}</div>`;
+            if (cmd === 'help') {
+                output.innerHTML += `<div class="text-gray-400">Available commands: status, ps, df, top, logs, clear</div>`;
+            } else if (cmd === 'status') {
+                output.innerHTML += `<div class="text-green-400">Server N01 is running - All services healthy</div>`;
+            } else if (cmd === 'clear') {
+                output.innerHTML = '';
+            } else {
+                output.innerHTML += `<div class="text-gray-400">Executing: ${cmd}...</div>`;
+            }
+            input.value = '';
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function healthCheckServer() {
+            alert('Running health check... All systems operational');
+        }
+
+        function restartCurrentServer() {
+            if (confirm('Are you sure you want to restart this server?')) {
+                alert('Restarting server ' + currentServerId + '...');
+            }
+        }
+
+        function stopCurrentServer() {
+            if (confirm('Are you sure you want to stop this server?')) {
+                alert('Stopping server ' + currentServerId + '...');
+            }
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('user-search').value.toLowerCase();
+            const tier = document.getElementById('user-tier-filter').value;
+            const status = document.getElementById('user-status-filter').value;
+            const count = document.getElementById('user-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 200 + 600)} users matching your criteria`;
+        }
+
+        function filterCustomers() {
+            const search = document.getElementById('customer-search').value.toLowerCase();
+            const plan = document.getElementById('customer-tier-filter').value;
+            const status = document.getElementById('customer-status-filter').value;
+            const count = document.getElementById('customer-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 5000 + 80000)} customers matching your criteria`;
+        }
+
+        lucide.createIcons();
+        }
+
+        function renderCustomersTable() {
+            const tbody = document.getElementById('customers-table-body');
+            const start = (customerPage - 1) * 20;
+            const end = start + 20;
+            const pageCustomers = customers.slice(start, end);
+            
+            const planColors = {
+                enterprise: 'bg-purple-600',
+                business: 'bg-blue-600',
+                pro: 'bg-green-600',
+                starter: 'bg-gray-600'
+            };
+            
+            tbody.innerHTML = pageCustomers.map(customer => `
+                <tr class="border-t border-gray-700 hover:bg-gray-750">
+                    <td class="p-4">
+                        <div>
+                            <p class="font-medium">${customer.name}</p>
+                            <p class="text-xs text-gray-400">${customer.email}</p>
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 ${planColors[customer.plan]} rounded text-xs capitalize">${customer.plan}</span>
+                    </td>
+                    <td class="p-4">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${customer.status === 'active' ? 'bg-green-400' : customer.status === 'trial' ? 'bg-yellow-400' : 'bg-red-400'}"></span>
+                            <span class="capitalize">${customer.status}</span>
+                        </span>
+                    </td>
+                    <td class="p-4 text-gray-400 text-sm">${customer.requests.toLocaleString()}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button onclick="viewCustomer(${customer.id})" class="p-2 hover:bg-gray-700 rounded transition-all">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="editCustomer(${customer.id})" class="p-2 hover:bg-gray-700 rounded transition-all">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            let currentServerTab = 'overview';
+        let currentServerId = 'N01';
+
+        const serverProcesses = {
+            'N01': [
+                { pid: 1234, name: 'node', cpu: 23, mem: 45, status: 'running' },
+                { pid: 1235, name: 'python', cpu: 15, mem: 32, status: 'running' },
+                { pid: 1236, name: 'redis-server', cpu: 5, mem: 12, status: 'running' },
+                { pid: 1237, name: 'postgres', cpu: 8, mem: 67, status: 'running' },
+                { pid: 1238, name: 'nginx', cpu: 2, mem: 8, status: 'running' }
+            ],
+            'N02': [
+                { pid: 2100, name: 'vllm', cpu: 78, mem: 120, status: 'running' },
+                { pid: 2101, name: 'python', cpu: 12, mem: 45, status: 'running' }
+            ]
+        };
+
+        const serverLogs = {
+            'N01': [
+                { time: '14:32:15', level: 'info', message: 'Server started successfully' },
+                { time: '14:32:20', level: 'info', message: 'Connected to database' },
+                { time: '14:33:01', level: 'warn', message: 'High memory usage detected' },
+                { time: '14:35:12', level: 'info', message: 'User admin logged in' },
+                { time: '14:40:00', level: 'error', message: 'Failed to connect to external API' },
+                { time: '14:40:05', level: 'info', message: 'Retrying connection...' },
+                { time: '14:40:10', level: 'info', message: 'Connection restored' }
+            ]
+        };
+
+        function switchServerTab(tabName) {
+            currentServerTab = tabName;
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('hover:bg-gray-700');
+            });
+            const activeTab = document.getElementById('tab-' + tabName);
+            if (activeTab) {
+                activeTab.classList.add('bg-blue-600', 'text-white');
+                activeTab.classList.remove('hover:bg-gray-700');
+            }
+            document.querySelectorAll('.server-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const activePanel = document.getElementById('panel-' + tabName);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+            if (tabName === 'processes') loadProcesses();
+            if (tabName === 'logs') loadLogs();
+        }
+
+        function loadProcesses() {
+            const processes = serverProcesses[currentServerId] || [];
+            const container = document.getElementById('server-processes');
+            if (container) {
+                const levelColors = { running: 'text-green-400', stopped: 'text-red-400' };
+                container.innerHTML = processes.map(p => `
+                    <div class="bg-gray-900 p-3 rounded-lg flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-gray-400 w-16">PID ${p.pid}</span>
+                            <span class="font-mono text-sm">${p.name}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs">CPU ${p.cpu}%</span>
+                            <span class="text-xs">MEM ${p.mem}MB</span>
+                            <button onclick="killProcess(${p.pid})" class="px-2 py-1 bg-red-600 rounded text-xs hover:bg-red-700">Kill</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function killProcess(pid) {
+            alert('Killing process ' + pid);
+        }
+
+        function loadLogs() {
+            const logs = serverLogs[currentServerId] || [];
+            const filter = document.getElementById('log-filter')?.value || 'all';
+            const container = document.getElementById('server-logs-display');
+            if (container) {
+                const levelColors = { error: 'text-red-400', warn: 'text-yellow-400', info: 'text-blue-400' };
+                container.innerHTML = logs.filter(l => filter === 'all' || l.level === filter).map(l => `
+                    <div class="${levelColors[l.level]}">[${l.time}] [${l.level.toUpperCase()}] ${l.message}</div>
+                `).join('');
+            }
+        }
+
+        function sendTerminalCommand() {
+            const input = document.getElementById('terminal-input');
+            const output = document.getElementById('terminal-output');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            output.innerHTML += `<div class="text-white">$ ${cmd}</div>`;
+            if (cmd === 'help') {
+                output.innerHTML += `<div class="text-gray-400">Available commands: status, ps, df, top, logs, clear</div>`;
+            } else if (cmd === 'status') {
+                output.innerHTML += `<div class="text-green-400">Server N01 is running - All services healthy</div>`;
+            } else if (cmd === 'clear') {
+                output.innerHTML = '';
+            } else {
+                output.innerHTML += `<div class="text-gray-400">Executing: ${cmd}...</div>`;
+            }
+            input.value = '';
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function healthCheckServer() {
+            alert('Running health check... All systems operational');
+        }
+
+        function restartCurrentServer() {
+            if (confirm('Are you sure you want to restart this server?')) {
+                alert('Restarting server ' + currentServerId + '...');
+            }
+        }
+
+        function stopCurrentServer() {
+            if (confirm('Are you sure you want to stop this server?')) {
+                alert('Stopping server ' + currentServerId + '...');
+            }
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('user-search').value.toLowerCase();
+            const tier = document.getElementById('user-tier-filter').value;
+            const status = document.getElementById('user-status-filter').value;
+            const count = document.getElementById('user-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 200 + 600)} users matching your criteria`;
+        }
+
+        function filterCustomers() {
+            const search = document.getElementById('customer-search').value.toLowerCase();
+            const plan = document.getElementById('customer-tier-filter').value;
+            const status = document.getElementById('customer-status-filter').value;
+            const count = document.getElementById('customer-results-count');
+            count.textContent = `Showing ${Math.floor(Math.random() * 5000 + 80000)} customers matching your criteria`;
+        }
+
+        lucide.createIcons();
+        }
+
+        function filterUsers() {
+            renderUsersTable();
+        }
+
+        function filterCustomers() {
+            renderCustomersTable();
+        }
+
+        function prevUserPage() {
+            if (userPage > 1) {
+                userPage--;
+                renderUsersTable();
+            }
+        }
+
+        function nextUserPage() {
+            if (userPage < Math.ceil(users.length / 20)) {
+                userPage++;
+                renderUsersTable();
+            }
+        }
+
+        function prevCustomerPage() {
+            if (customerPage > 1) {
+                customerPage--;
+                renderCustomersTable();
+            }
+        }
+
+        function nextCustomerPage() {
+            if (customerPage < Math.ceil(customers.length / 20)) {
+                customerPage++;
+                renderCustomersTable();
+            }
+        }
+
+        function openUserModal() {
+            alert('Open Add User Modal');
+        }
+
+        function openCustomerModal() {
+            alert('Open Add Customer Modal');
+        }
+
+        function editUser(id) {
+            alert('Edit user ' + id);
+        }
+
+        function deleteUser(id) {
+            if (confirm('Delete user ' + id + '?')) {
+                alert('User deleted');
+            }
+        }
+
+        function viewCustomer(id) {
+            alert('View customer ' + id);
+        }
+
+        function editCustomer(id) {
+            alert('Edit customer ' + id);
+        }
+
+        generateMockUsers();
+        generateMockCustomers();
+        renderUsersTable();
+        renderCustomersTable();
 
         loadConfig('cluster');
         loadConfig('ai');
