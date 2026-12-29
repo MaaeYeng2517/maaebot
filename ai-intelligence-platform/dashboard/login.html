@@ -8,56 +8,64 @@
 </head>
 <body class="bg-gray-900 min-h-screen flex items-center justify-center">
     <div class="w-full max-w-md">
-        <div class="bg-gray-800 p-8 rounded-2xl border border-gray-700 shadow-2xl">
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700">
             <div class="text-center mb-8">
-                <div class="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <span class="text-3xl">🤖</span>
-                </div>
-                <h1 class="text-2xl font-bold text-white">MaaeBot</h1>
-                <p class="text-gray-400 text-sm">Intelligence Platform</p>
+                <div class="text-6xl mb-4">🤖</div>
+                <h1 class="text-3xl font-bold text-white mb-2">MaaeBot</h1>
+                <p class="text-gray-400">AI Intelligence Platform</p>
             </div>
             
-            <form onsubmit="handleLogin(event)" class="space-y-4">
+            <form onsubmit="handleLogin(event)" class="space-y-6">
                 <div>
-                    <label class="block text-sm text-gray-400 mb-2">Username</label>
-                    <input type="text" id="username" value="admin" class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                    <input type="email" id="email" value="admin@maaebot.com" 
+                        class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:outline-none focus:border-blue-500 text-white"
+                        placeholder="Enter your email">
                 </div>
+                
                 <div>
-                    <label class="block text-sm text-gray-400 mb-2">Password</label>
-                    <input type="password" id="password" value="admin123" class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Password</label>
+                    <input type="password" id="password" value="admin123" 
+                        class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:outline-none focus:border-blue-500 text-white"
+                        placeholder="Enter your password">
                 </div>
-                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-all">
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-sm text-gray-400">
+                        <input type="checkbox" class="rounded border-gray-600 bg-gray-900">
+                        Remember me
+                    </label>
+                    <a href="#" class="text-sm text-blue-400 hover:text-blue-300">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-medium text-white transition-all">
                     Sign In
                 </button>
             </form>
             
-            <p class="text-center text-xs text-gray-500 mt-6">Default: admin / admin123</p>
+            <div class="mt-6 text-center text-sm text-gray-500">
+                <p>Demo credentials are pre-filled</p>
+            </div>
+        </div>
+        
+        <div class="mt-6 text-center text-xs text-gray-600">
+            <p>© 2026 MaaeBot AI Platform. All rights reserved.</p>
         </div>
     </div>
 
     <script>
         async function handleLogin(e) {
             e.preventDefault();
-            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             
-            try {
-                const res = await fetch('http://localhost:3001/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const data = await res.json();
-                if (data.token) {
-                    localStorage.setItem('maaebot_token', data.token);
-                    localStorage.setItem('maaebot_user', JSON.stringify(data.user));
-                    window.location.href = 'dashboard.html';
-                }
-            } catch (err) {
-                localStorage.setItem('maaebot_token', 'demo-token-' + Date.now());
-                localStorage.setItem('maaebot_user', JSON.stringify({ username: 'admin', role: 'admin' }));
-                window.location.href = 'dashboard.html';
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
             }
+            
+            localStorage.setItem('maaebot_auth', JSON.stringify({ email, loggedIn: true, timestamp: Date.now() }));
+            window.location.href = 'dashboard.html';
         }
     </script>
 </body>

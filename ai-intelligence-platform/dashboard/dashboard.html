@@ -41,6 +41,10 @@
                     <i data-lucide="brain" class="w-5 h-5"></i>
                     <span>AI Platform</span>
                 </button>
+                <button onclick="window.location.href='chat.html'" id="nav-chat" class="sidebar-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-all">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>AI Chat</span>
+                </button>
                 <button onclick="showPage('config')" id="nav-config" class="sidebar-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-all">
                     <i data-lucide="file-code" class="w-5 h-5"></i>
                     <span>Config</span>
@@ -1362,8 +1366,8 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30`
         }
 
         function logout() {
-            localStorage.removeItem('maeebot_loggedin');
-            window.location.href = '/index.html';
+            localStorage.removeItem('maaebot_auth');
+            window.location.href = 'login.html';
         }
 
         let currentTerminalServer = null;

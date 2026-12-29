@@ -158,6 +158,10 @@
     </div>
 
     <script>
+        if (!localStorage.getItem('maaebot_auth')) {
+            window.location.href = 'login.html';
+        }
+        
         const API_BASE = 'http://localhost:3001/api';
         let socket = null;
         let isTyping = false;
