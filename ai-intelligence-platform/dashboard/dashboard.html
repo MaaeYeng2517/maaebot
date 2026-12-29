@@ -1240,39 +1240,7 @@ MAX_WORKERS=4</textarea>
             if (navItem) navItem.classList.add('active');
         }
 
-        function showServerDetail(serverId) {
-            currentServerId = serverId;
-            currentServerTab = 'overview';
-            const config = serverConfig[serverId];
-            document.getElementById('server-node-id').textContent = config.nodeId;
-            document.getElementById('server-detail-title').textContent = config.name;
-            document.getElementById('server-port').textContent = config.port;
-            document.getElementById('server-uptime').textContent = config.uptime;
-            document.getElementById('server-api-link').href = config.apiDocs;
-            document.getElementById('server-status-text').textContent = config.status;
-            document.getElementById('server-status-text').className = `text-xl font-bold text-${config.statusColor}-400`;
-            document.getElementById('server-status-indicator').className = `w-3 h-3 bg-${config.statusColor}-400 rounded-full animate-pulse`;
-            
-            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
-                tab.classList.remove('bg-blue-600', 'text-white');
-                tab.classList.add('hover:bg-gray-700');
-            });
-            const overviewTab = document.getElementById('tab-overview');
-            if (overviewTab) {
-                overviewTab.classList.add('bg-blue-600', 'text-white');
-                overviewTab.classList.remove('hover:bg-gray-700');
-            }
-            document.querySelectorAll('.server-panel').forEach(panel => {
-                panel.classList.add('hidden');
-            });
-            const overviewPanel = document.getElementById('panel-overview');
-            if (overviewPanel) {
-                overviewPanel.classList.remove('hidden');
-            }
-            
-            showPage('server-detail');
-        }
-
+        
         const configData = {
             cluster: `# Cluster Configuration
 # MAAE AI Intelligence Platform
@@ -1466,14 +1434,37 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30`
 
         function showServerDetail(nodeId) {
             currentServerNodeId = nodeId;
+            currentServerTab = 'overview';
             const config = serverConfig[nodeId];
             if (!config) return;
             
             document.getElementById('server-node-id').textContent = nodeId;
             document.getElementById('server-detail-title').textContent = config.name;
-            document.getElementById('server-status-text').textContent = config.status;
             document.getElementById('server-port').textContent = config.port;
             document.getElementById('server-uptime').textContent = config.uptime;
+            document.getElementById('server-status-text').textContent = config.status;
+            document.getElementById('server-status-text').className = `text-xl font-bold text-${config.statusColor}-400`;
+            document.getElementById('server-status-indicator').className = `w-3 h-3 bg-${config.statusColor}-400 rounded-full animate-pulse`;
+            
+            const apiLink = document.getElementById('server-api-link');
+            if (apiLink && config.apiDocs) apiLink.href = config.apiDocs;
+            
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('hover:bg-gray-700');
+            });
+            const overviewTab = document.getElementById('tab-overview');
+            if (overviewTab) {
+                overviewTab.classList.add('bg-blue-600', 'text-white');
+                overviewTab.classList.remove('hover:bg-gray-700');
+            }
+            document.querySelectorAll('.server-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const overviewPanel = document.getElementById('panel-overview');
+            if (overviewPanel) {
+                overviewPanel.classList.remove('hidden');
+            }
             
             document.getElementById('config-name').value = config.name;
             document.getElementById('config-port').value = config.port;
