@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaaeBot - AI Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white">
+    <div class="flex h-screen">
+        <div class="w-80 bg-gray-800 border-r border-gray-700 p-4 flex flex-col">
+            <div class="mb-6">
+                <h1 class="text-xl font-bold mb-2">🤖 MaaeBot AI</h1>
+                <div id="ollama-status" class="flex items-center gap-2 text-sm text-gray-400">
+                    <div class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+                    <span>Connecting...</span>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm text-gray-400 mb-2">Select Model</label>
+                <select id="model-select" class="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500">
+                    <option value="">Loading models...</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <button onclick="refreshModels()" class="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition-all">
+                    🔄 Refresh Models
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto">
+                <h3 class="text-sm font-medium text-gray-400 mb-2">Available Models</h3>
+                <div id="models-list" class="space-y-2 text-sm"></div>
+            </div>
+            
+            <a href="dashboard.html" class="mt-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-center text-sm transition-all">
+                ← Back to Dashboard
+            </a>
+        </div>
+        
+        <div class="flex-1 flex flex-col">
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div class="text-center text-gray-500 py-20">
+                    <p class="text-4xl mb-4">🤖</p>
+                    <p class="text-lg">Select a model and start chatting with Ollama</p>
+                    <p class="text-sm mt-2">Connected to local Ollama API</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex gap-3">
+                    <input type="text" id="chat-input" placeholder="Type your message..." 
+                        class="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl focus:outline-none focus:border-blue-500"
+                        onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-medium transition-all">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let socket = null;
+        
+        async function checkOllamaHealth() {
+            try {
+                const res = await fetch(`${API_BASE}/ollama/health`);
+                const data = await res.json();
+                const statusEl = document.getElementById('ollama-status');
+                if (data.status === 'connected') {
+                    statusEl.innerHTML = `<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div><span>Connected (${data.models} models)</span>`;
+                    loadModels();
+                } else {
+                    statusEl.innerHTML = `<div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div><span>Disconnected</span>`;
+                }
+            } catch (err) {
+                document.getElementById('ollama-status').innerHTML = `<div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div><span>Server offline</span>`;
+            }
+        }
+        
+        async function loadModels() {
+            try {
+                const res = await fetch(`${API_BASE}/ollama/models`);
+                const models = await res.json();
+                const select = document.getElementById('model-select');
+                const list = document.getElementById('models-list');
+                select.innerHTML = '';
+                list.innerHTML = '';
+                models.forEach(m => {
+                    select.innerHTML += `<option value="${m.name}">${m.name}</option>`;
+                    list.innerHTML += `<div class="p-2 bg-gray-800 rounded-lg border border-gray-700">
+                        <p class="font-medium">${m.name}</p>
+                        <p class="text-xs text-gray-500">${m.size ? (m.size / 1024 / 1024 / 1024).toFixed(1) + ' GB' : 'Unknown size'}</p>
+                    </div>`;
+                });
+            } catch (err) {}
+        }
+        
+        function refreshModels() {
+            loadModels();
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            const model = document.getElementById('model-select').value;
+            if (!message || !model) return;
+            
+            const messagesDiv = document.getElementById('chat-messages');
+            messagesDiv.innerHTML += `<div class="flex justify-end"><div class="max-w-[70%] px-4 py-3 bg-blue-600 rounded-xl">${message}</div></div>`;
+            input.value = '';
+            
+            try {
+                const res = await fetch(`${API_BASE}/ollama/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model, prompt: message, stream: false })
+                });
+                const data = await res.json();
+                messagesDiv.innerHTML += `<div class="flex justify-start"><div class="max-w-[70%] px-4 py-3 bg-gray-800 rounded-xl">${data.response || 'No response'}</div></div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } catch (err) {
+                messagesDiv.innerHTML += `<div class="text-red-400">Error: ${err.message}</div>`;
+            }
+        }
+        
+        checkOllamaHealth();
+        setInterval(checkOllamaHealth, 5000);
+    </script>
+</body>
+</html>

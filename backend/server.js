@@ -6,11 +6,13 @@ const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cron = require('node-cron');
+const axios = require('axios');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 const JWT_SECRET = 'maaebot-secret-key-2024';
+const OLLAMA_BASE_URL = 'http://localhost:11434';
 
 app.use(cors());
 app.use(express.json());
@@ -50,19 +52,14 @@ db.serialize(() => {
   db.run(`CREATE TABLE IF NOT EXISTS servers (
     id TEXT PRIMARY KEY,
     name TEXT,
-    role TEXT,
-    status TEXT DEFAULT 'online',
-    arrowflow_enabled INTEGER DEFAULT 1,
-    spark_enabled INTEGER DEFAULT 1,
-    mini0_enabled INTEGER DEFAULT 1,
+    status TEXT,
     last_seen DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
   db.get("SELECT * FROM users WHERE username = 'admin'", (err, row) => {
     if (!row) {
       const hash = bcrypt.hashSync('admin123', 10);
-      db.run("INSERT INTO users (username, password, role, email) VALUES (?, ?, ?, ?)", 
-        ['admin', hash, 'admin', 'admin@maaebot.local']);
+      db.run("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ['admin', hash, 'admin']);
     }
   });
 });
@@ -83,8 +80,8 @@ app.post('/api/auth/login', (req, res) => {
     if (!user || !bcrypt.compareSync(password, user.password)) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: '24h' });
-    res.json({ token, user: { id: user.id, username: user.username, role: user.role } });
+    const token = jwt.sign({ username, role: user.role }, JWT_SECRET, { expiresIn: '24h' });
+    res.json({ token, user: { username, role: user.role } });
   });
 });
 
@@ -95,55 +92,73 @@ app.get('/api/metrics', authenticateToken, (req, res) => {
 });
 
 app.get('/api/alerts', authenticateToken, (req, res) => {
-  db.all("SELECT * FROM alerts ORDER BY created_at DESC LIMIT 50", (err, rows) => {
+  db.all("SELECT * FROM alerts WHERE resolved = 0 ORDER BY created_at DESC", (err, rows) => {
     res.json(rows);
   });
 });
 
 app.post('/api/alerts/:id/resolve', authenticateToken, (req, res) => {
   db.run("UPDATE alerts SET resolved = 1 WHERE id = ?", [req.params.id], () => {
-    io.emit('alert_resolved', { id: req.params.id });
     res.json({ success: true });
   });
 });
 
-app.get('/api/servers', authenticateToken, (req, res) => {
-  db.all("SELECT * FROM servers", (err, rows) => {
-    res.json(rows);
-  });
+app.get('/api/ollama/models', async (req, res) => {
+  try {
+    const response = await axios.get(`${OLLAMA_BASE_URL}/api/tags`);
+    res.json(response.data.models || []);
+  } catch (err) {
+    res.json([]);
+  }
 });
 
-app.post('/api/servers/:id/services', authenticateToken, (req, res) => {
-  const { arrowflow_enabled, spark_enabled, mini0_enabled } = req.body;
-  db.run(`UPDATE servers SET arrowflow_enabled = ?, spark_enabled = ?, mini0_enabled = ? WHERE id = ?`,
-    [arrowflow_enabled, spark_enabled, mini0_enabled, req.params.id], () => {
-      io.emit('service_updated', { server_id: req.params.id, ...req.body });
-      res.json({ success: true });
+app.post('/api/ollama/generate', async (req, res) => {
+  try {
+    const { model, prompt, stream = false } = req.body;
+    const response = await axios.post(`${OLLAMA_BASE_URL}/api/generate`, {
+      model, prompt, stream
     });
+    res.json(response.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/ollama/health', async (req, res) => {
+  try {
+    const response = await axios.get(`${OLLAMA_BASE_URL}/api/tags`);
+    res.json({ status: 'connected', models: response.data.models?.length || 0 });
+  } catch (err) {
+    res.json({ status: 'disconnected', error: err.message });
+  }
 });
 
 cron.schedule('* * * * *', () => {
-  const servers = ['server-1', 'server-2', 'server-3'];
-  servers.forEach(serverId => {
-    const cpu = Math.random() * 60 + 20;
-    const memory = Math.random() * 50 + 30;
-    db.run("INSERT INTO metrics (server_id, cpu, memory, gpu, disk) VALUES (?, ?, ?, ?, ?)",
-      [serverId, cpu, memory, Math.random() * 40, Math.random() * 30]);
-    
-    if (cpu > 85) {
-      db.run("INSERT INTO alerts (server_id, type, message, severity) VALUES (?, ?, ?, ?)",
-        [serverId, 'cpu_high', `CPU usage ${cpu.toFixed(1)}% exceeds threshold`, 'warning']);
-      io.emit('new_alert', { server_id: serverId, type: 'cpu_high', severity: 'warning' });
-    }
-  });
+  const serverId = 'N01';
+  const cpu = Math.random() * 60 + 20;
+  const memory = Math.random() * 40 + 30;
+  const gpu = Math.random() * 50 + 10;
+  const disk = Math.random() * 30 + 40;
+
+  db.run("INSERT INTO metrics (server_id, cpu, memory, gpu, disk) VALUES (?, ?, ?, ?, ?)", 
+    [serverId, cpu, memory, gpu, disk]);
+
+  if (cpu > 85) {
+    db.run("INSERT INTO alerts (server_id, type, message, severity) VALUES (?, ?, ?, ?)", 
+      [serverId, 'cpu_high', 'CPU usage exceeds threshold', 'warning']);
+    io.emit('new_alert', { server_id: serverId, severity: 'warning' });
+  }
+
+  io.emit('metrics_update', { server_id: serverId, cpu, memory, gpu, disk });
 });
 
 io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id);
-  socket.emit('welcome', { message: 'Connected to MaaeBot Backend' });
+  console.log('Client connected');
+  socket.on('disconnect', () => console.log('Client disconnected'));
 });
 
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {
   console.log(`MaaeBot Backend running on port ${PORT}`);
+  console.log(`Ollama API: ${OLLAMA_BASE_URL}`);
 });
