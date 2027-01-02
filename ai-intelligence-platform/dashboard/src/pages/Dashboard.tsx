@@ -1,95 +1,84 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { getServerAStatus, getServerBStatus } from '../services/api';
-import { ServerStatus } from '../types';
-import { Activity, Database, Bot, AlertTriangle } from 'lucide-react';
+import { getManagedServices } from '../services/api';
+import type { ManagedService } from '../services/api';
+import { Activity, ArrowRight, Bot, Database, Scale } from 'lucide-react';
 
 export default function Dashboard() {
-  const [serverBStatus, setServerBStatus] = useState<ServerStatus | null>(null);
-  const [serverAStatus, setServerAStatus] = useState<ServerStatus | null>(null);
+  const [services, setServices] = useState<ManagedService[]>([]);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    const fetchStatus = async () => {
-      const [bStatus, aStatus] = await Promise.all([
-        getServerBStatus(),
-        getServerAStatus(),
-      ]);
-      setServerBStatus({
-        name: 'Intelligence Platform',
-        status: bStatus.status as 'online' | 'offline',
-        port: 8000,
-        uptime: '2h 34m',
-        version: '1.0.0',
-      });
-      setServerAStatus({
-        name: 'Agent Platform',
-        status: aStatus.status as 'online' | 'offline',
-        port: 8001,
-        uptime: '2h 30m',
-        version: '1.0.0',
-      });
-    };
-    fetchStatus();
+  const refresh = useCallback(async () => {
+    try {
+      const result = await getManagedServices();
+      setServices(result.services);
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'โหลดสถานะไม่ได้');
+    }
   }, []);
 
-  const getStatusColor = (status: string) => {
-    if (status === 'online') return 'bg-green-500';
-    if (status === 'warning') return 'bg-yellow-500';
-    return 'bg-red-500';
-  };
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 15000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  const online = services.filter((service) => service.status === 'online').length;
+  const tiles = [
+    { label: 'บริการทั้งหมด', value: services.length, icon: Activity, background: '#edf3ff', color: '#3868be' },
+    { label: 'ออนไลน์', value: online, icon: Bot, background: '#e9f7f0', color: '#16855d' },
+    { label: 'ออฟไลน์/ผิดปกติ', value: services.length - online, icon: Database, background: '#fff5df', color: '#a47516' },
+  ];
 
   return (
     <Layout>
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-800">Dashboard Overview</h1>
-          <p className="text-slate-500 mt-1">System status and real-time monitoring</p>
+      <div className="control-page">
+        <div className="page-header">
+          <div>
+            <p className="eyebrow">MAAEBOT CONTROL CENTER</p>
+            <h1 className="page-title">ภาพรวมระบบ</h1>
+            <p className="page-description">แต่ละบริการแยกตามหน้าที่ ควบคุมได้จากหน้า Servers</p>
+          </div>
+          <Link to="/servers" className="control-button">จัดการเซิร์ฟเวอร์ <ArrowRight size={15} /></Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <Database className="w-8 h-8 text-blue-500" />
-              <span className="text-2xl font-bold text-slate-800">1,247</span>
-            </div>
-            <p className="text-slate-500 text-sm">Total Articles</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <Bot className="w-8 h-8 text-purple-500" />
-              <span className="text-2xl font-bold text-slate-800">5</span>
-            </div>
-            <p className="text-slate-500 text-sm">Active Agents</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <Activity className="w-8 h-8 text-green-500" />
-              <span className="text-2xl font-bold text-slate-800">24</span>
-            </div>
-            <p className="text-slate-500 text-sm">Sources Monitored</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <AlertTriangle className="w-8 h-8 text-orange-500" />
-              <span className="text-2xl font-bold text-slate-800">3</span>
-            </div>
-            <p className="text-slate-500 text-sm">Active Alerts</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[serverBStatus, serverAStatus].filter(Boolean).map((server, i) => (
-            <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-slate-800">{server?.name}</h3>
-                <span className={`w-3 h-3 rounded-full ${getStatusColor(server?.status || 'offline')}`} />
+
+        {error && <div className="notice warning">{error} — ไปที่หน้า Servers เพื่อใส่ control token</div>}
+
+        <div className="stat-grid">
+          {tiles.map((tile) => (
+            <div key={tile.label} className="control-card stat-card">
+              <div className="stat-top">
+                <span className="stat-icon" style={{ background: tile.background, color: tile.color }}><tile.icon size={18} /></span>
+                <span className="stat-number">{tile.value}</span>
               </div>
-              <div className="space-y-2 text-sm text-slate-600">
-                <p>Port: {server?.port}</p>
-                <p>Version: {server?.version}</p>
-                <p>Uptime: {server?.uptime}</p>
-                <p>Status: <span className="font-medium capitalize">{server?.status}</span></p>
-              </div>
+              <p className="stat-label">{tile.label}</p>
             </div>
           ))}
+        </div>
+
+        <section>
+          <div className="page-header"><h2 className="section-heading">บริการแยกตามงาน</h2><Link to="/servers" className="page-description">ควบคุมบริการ →</Link></div>
+          <div className="service-grid">
+            {services.map((service) => (
+              <article key={service.id} className="control-card summary-card">
+                <div className="service-card-head">
+                  <div><p className="service-id">{service.id}</p><h3 className="service-name">{service.name}</h3></div>
+                  <span className={`status-pill ${service.status}`}>{service.status === 'online' ? 'ออนไลน์' : service.status === 'warning' ? 'ผิดปกติ' : 'ออฟไลน์'}</span>
+                </div>
+                <p className="service-task">{service.task}</p>
+                <p className="service-port">Port {service.port}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div className="architecture-note">
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <Scale size={22} color="#9ee1bf" />
+            <div><h2>แยกงานอย่างไร</h2><p>OpenWeight ดูแลบัญชีและน้ำหนัก · Server B รวบรวมและจัดเก็บข้อมูล · Server A ประสานงาน AI agents · Dashboard เป็นจุดควบคุมบริการ</p></div>
+          </div>
         </div>
       </div>
     </Layout>

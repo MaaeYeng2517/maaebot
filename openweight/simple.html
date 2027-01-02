@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenWeight - ติดตามน้ำหนัก</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .card { background: white; border-radius: 16px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { text-align: center; color: #1f2937; margin-bottom: 8px; font-size: 28px; }
+        .subtitle { text-align: center; color: #6b7280; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #374151; font-weight: 500; }
+        input { width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 16px; transition: all 0.3s; }
+        input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        button { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
+        button:hover { transform: translateY(-2px); }
+        .link { text-align: center; margin-top: 20px; }
+        .link a { color: #667eea; text-decoration: none; font-weight: 500; }
+        .error { background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; }
+        .dashboard { display: none; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: #f8fafc; padding: 20px; border-radius: 12px; text-align: center; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #1f2937; }
+        .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+        .weight-list { margin-top: 24px; }
+        .weight-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f8fafc; border-radius: 10px; margin-bottom: 10px; }
+        .weight-value { font-weight: bold; font-size: 18px; }
+        .weight-date { color: #6b7280; font-size: 14px; }
+        .logout-btn { background: #ef4444; margin-top: 20px; }
+        .add-btn { background: #10b981; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginCard" class="card">
+            <h1>⚖️ OpenWeight</h1>
+            <p class="subtitle">เข้าสู่ระบบเพื่อติดตามน้ำหนักของคุณ</p>
+            <div id="loginError" class="error"></div>
+            <div class="form-group">
+                <label>อีเมล</label>
+                <input type="email" id="loginEmail" placeholder="admin@openweight.com" value="admin@openweight.com">
+            </div>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" value="admin123">
+            </div>
+            <button onclick="login()">เข้าสู่ระบบ</button>
+            <div class="link">
+                <a href="#" onclick="showRegister()">ยังไม่มีบัญชี? สมัครสมาชิก</a>
+            </div>
+        </div>
+
+        <div id="registerCard" class="card" style="display: none;">
+            <h1>สร้างบัญชีใหม่</h1>
+            <p class="subtitle">เริ่มต้นติดตามน้ำหนักของคุณวันนี้</p>
+            <div id="registerError" class="error"></div>
+            <div class="form-group">
+                <label>ชื่อผู้ใช้</label>
+                <input type="text" id="regUsername" placeholder="ชื่อผู้ใช้">
+            </div>
+            <div class="form-group">
+                <label>อีเมล</label>
+                <input type="email" id="regEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="regPassword" placeholder="อย่างน้อย 6 ตัวอักษร">
+            </div>
+            <button onclick="register()">สมัครสมาชิก</button>
+            <div class="link">
+                <a href="#" onclick="showLogin()">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</a>
+            </div>
+        </div>
+
+        <div id="dashboardCard" class="card dashboard">
+            <h1>📊 แดชบอร์ด</h1>
+            <p class="subtitle" id="welcomeText">สวัสดี!</p>
+            <button class="add-btn" onclick="showAddWeightForm()">+ บันทึกน้ำหนักใหม่</button>
+            <div id="addWeightForm" style="display: none; margin-bottom: 24px; padding: 20px; background: #f8fafc; border-radius: 12px;">
+                <div class="form-group">
+                    <label>น้ำหนัก (kg)</label>
+                    <input type="number" id="newWeight" step="0.1" placeholder="เช่น 70.5">
+                </div>
+                <div class="form-group">
+                    <label>หมายเหตุ</label>
+                    <input type="text" id="newNotes" placeholder="ไม่จำเป็น">
+                </div>
+                <button onclick="addWeight()" style="margin-bottom: 10px;">บันทึก</button>
+                <button onclick="hideAddWeightForm()" style="background: #6b7280;">ยกเลิก</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="latestWeight">-</div>
+                    <div class="stat-label">น้ำหนักล่าสุด</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="weightDiff">-</div>
+                    <div class="stat-label">การเปลี่ยนแปลง</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="recordCount">0</div>
+                    <div class="stat-label">จำนวนครั้งที่บันทึก</div>
+                </div>
+            </div>
+            <h3 style="margin-bottom: 16px;">ประวัติการบันทึก</h3>
+            <div id="weightList" class="weight-list"></div>
+            <button class="logout-btn" onclick="logout()">ออกจากระบบ</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3002/api';
+        let token = localStorage.getItem('token');
+        let user = JSON.parse(localStorage.getItem('user') || 'null');
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    token = data.token;
+                    user = data.user;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showDashboard();
+                } else {
+                    document.getElementById('loginError').textContent = data.error;
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            } catch (e) {
+                document.getElementById('loginError').textContent = 'เกิดข้อผิดพลาด: ' + e.message;
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    token = data.token;
+                    user = data.user;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    showDashboard();
+                } else {
+                    document.getElementById('registerError').textContent = data.error;
+                    document.getElementById('registerError').style.display = 'block';
+                }
+            } catch (e) {
+                document.getElementById('registerError').textContent = 'เกิดข้อผิดพลาด: ' + e.message;
+                document.getElementById('registerError').style.display = 'block';
+            }
+        }
+
+        async function loadWeights() {
+            try {
+                const res = await fetch(`${API_URL}/weight/records`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const records = await res.json();
+                displayWeights(records);
+            } catch (e) {
+                console.error('Error loading weights:', e);
+            }
+        }
+
+        function displayWeights(records) {
+            const list = document.getElementById('weightList');
+            list.innerHTML = '';
+            if (records.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 20px;">ยังไม่มีประวัติการบันทึก</p>';
+                return;
+            }
+            records.forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'weight-item';
+                item.innerHTML = `
+                    <div>
+                        <div class="weight-value">${r.weight.toFixed(1)} kg</div>
+                        <div class="weight-date">${r.date}${r.notes ? ' · ' + r.notes : ''}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            const latest = records[0]?.weight || 0;
+            const prev = records[1]?.weight || latest;
+            const diff = latest - prev;
+            document.getElementById('latestWeight').textContent = latest ? `${latest.toFixed(1)} kg` : '-';
+            document.getElementById('weightDiff').textContent = records.length > 1 ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg` : '-';
+            document.getElementById('recordCount').textContent = records.length;
+        }
+
+        async function addWeight() {
+            const weight = parseFloat(document.getElementById('newWeight').value);
+            const notes = document.getElementById('newNotes').value;
+            try {
+                await fetch(`${API_URL}/weight/records`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ weight, notes })
+                });
+                hideAddWeightForm();
+                loadWeights();
+            } catch (e) {
+                alert('เกิดข้อผิดพลาด: ' + e.message);
+            }
+        }
+
+        function showAddWeightForm() {
+            document.getElementById('addWeightForm').style.display = 'block';
+        }
+
+        function hideAddWeightForm() {
+            document.getElementById('addWeightForm').style.display = 'none';
+            document.getElementById('newWeight').value = '';
+            document.getElementById('newNotes').value = '';
+        }
+
+        function showLogin() {
+            document.getElementById('loginCard').style.display = 'block';
+            document.getElementById('registerCard').style.display = 'none';
+            document.getElementById('dashboardCard').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('registerCard').style.display = 'block';
+            document.getElementById('dashboardCard').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('registerCard').style.display = 'none';
+            document.getElementById('dashboardCard').style.display = 'block';
+            document.getElementById('welcomeText').textContent = `สวัสดี, ${user?.username || 'ผู้ใช้'}`;
+            loadWeights();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            token = null;
+            user = null;
+            showLogin();
+        }
+
+        if (token && user) {
+            showDashboard();
+        } else {
+            showLogin();
+        }
+    </script>
+</body>
+</html>

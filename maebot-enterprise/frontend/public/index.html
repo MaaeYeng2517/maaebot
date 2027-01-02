@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaeBot Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); min-height: 100vh; color: white; }
+        .glass { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0, 212, 255, 0.15); border-color: rgba(0, 212, 255, 0.4); }
+        .gradient-text { background: linear-gradient(90deg, #00d4ff, #7c3aed, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .sidebar-link { transition: all 0.2s ease; }
+        .sidebar-link:hover { background: rgba(0, 212, 255, 0.1); border-left: 3px solid #00d4ff; }
+        .sidebar-link.active { background: rgba(0, 212, 255, 0.15); border-left: 3px solid #00d4ff; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="glass rounded-3xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-5xl mx-auto mb-4">🤖</div>
+                <h1 class="text-3xl font-bold gradient-text mb-2">MaeBot Enterprise</h1>
+                <p class="text-slate-400">ป้อนรหัสผ่านเพื่อเข้าสู่ระบบ</p>
+            </div>
+            <div id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-sm text-slate-400 mb-2">รหัสผ่าน Admin</label>
+                    <input type="password" id="passwordInput" placeholder="กรอกรหัสผ่าน..." class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-colors text-lg" onkeypress="if(event.key==='Enter') checkPassword()">
+                </div>
+                <div id="errorMsg" class="text-red-400 text-sm mb-4 hidden">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+                <button onclick="checkPassword()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity">เข้าสู่ระบบ</button>
+            </div>
+            <p class="text-xs text-slate-600 text-center mt-6">รหัสผ่านเริ่มต้น: admin@maebot2027</p>
+        </div>
+    </div>
+
+    <div id="mainScreen" class="min-h-screen hidden flex">
+        <aside class="w-64 glass border-r border-slate-700/50 flex-shrink-0">
+            <div class="p-6 border-b border-slate-700/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-xl">🤖</div>
+                    <div>
+                        <h1 class="text-lg font-bold gradient-text">MaeBot</h1>
+                        <p class="text-xs text-slate-400">Enterprise v2.0</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="p-4 space-y-1">
+                <a href="#" onclick="showPage('dashboard')" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg text-sm" data-page="dashboard">
+                    <span>📊</span> แดชบอร์ด
+                </a>
+                <a href="#" onclick="showPage('chat')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400" data-page="chat">
+                    <span>💬</span> แชท AI
+                </a>
+                <a href="#" onclick="showPage('graph')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400" data-page="graph">
+                    <span>🔮</span> Knowledge Graph
+                </a>
+                <a href="#" onclick="showPage('knowledge')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400" data-page="knowledge">
+                    <span>📚</span> จัดการความรู้
+                </a>
+                <a href="#" onclick="showPage('admin')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400" data-page="admin">
+                    <span>⚙️</span> Admin Control Plane
+                </a>
+                <a href="#" onclick="showPage('monitor')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-400" data-page="monitor">
+                    <span>📈</span> Monitoring
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-700/50 absolute bottom-0 w-64">
+                <button onclick="logout()" class="w-full px-4 py-2 bg-red-500/20 text-red-400 rounded-lg text-sm hover:bg-red-500/30 transition-colors flex items-center gap-2">
+                    <span>🚪</span> ออกจากระบบ
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-auto">
+            <header class="glass border-b border-slate-700/50 sticky top-0 z-40 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="pageTitle" class="text-2xl font-bold">แดชบอร์ด</h2>
+                        <p id="pageDesc" class="text-sm text-slate-400">ภาพรวมสถานะระบบทั้งหมด</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-2 text-sm text-green-400">
+                            <span class="w-2 h-2 rounded-full bg-green-400 pulse-dot"></span>
+                            ระบบพร้อมใช้งาน
+                        </span>
+                        <span class="text-sm text-slate-400">ผู้ใช้งาน: <strong class="text-cyan-400">1,247</strong></span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="pageContent" class="p-6">
+                <div id="dashboardPage">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-1">คำขอวันนี้</p>
+                            <p class="text-3xl font-bold text-cyan-400">24,891</p>
+                            <p class="text-xs text-green-400 mt-1">↑ +12.5% จากเมื่อวาน</p>
+                        </div>
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-1">Token ที่ใช้</p>
+                            <p class="text-3xl font-bold text-purple-400">1.2M</p>
+                            <p class="text-xs text-yellow-400 mt-1">ใช้ไป 45% ของโควต้า</p>
+                        </div>
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-1">Response Time เฉลี่ย</p>
+                            <p class="text-3xl font-bold text-green-400">1.2s</p>
+                            <p class="text-xs text-slate-400 mt-1">P95: 2.8s</p>
+                        </div>
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-1">Cache Hit Rate</p>
+                            <p class="text-3xl font-bold text-pink-400">42.3%</p>
+                            <p class="text-xs text-slate-400 mt-1">ประหยัด ~$124 วันนี้</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">ทราฟฟิก 24 ชั่วโมงล่าสุด</h3>
+                            <canvas id="trafficChart" height="200"></canvas>
+                        </div>
+                        <div class="glass rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Queue Status</h3>
+                            <canvas id="queueChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chatPage" class="hidden">
+                    <div class="glass rounded-xl h-[600px] flex flex-col">
+                        <div class="p-4 border-b border-slate-700/50 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center">🤖</div>
+                                <div>
+                                    <h3 class="font-semibold">MaeBot AI Assistant</h3>
+                                    <p class="text-xs text-slate-400">Connected • Streaming Mode</p>
+                                </div>
+                            </div>
+                            <select class="bg-slate-800 border border-slate-600 rounded-lg px-3 py-1 text-sm">
+                                <option>gpt-4o</option>
+                                <option>claude-3-opus</option>
+                                <option>gemini-pro</option>
+                            </select>
+                        </div>
+                        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-sm flex-shrink-0">🤖</div>
+                                <div class="glass rounded-xl p-4 max-w-2xl">
+                                    <p class="text-sm">สวัสดีครับ ยินดีต้อนรับสู่ MaeBot Enterprise! ผมพร้อมช่วยตอบคำถามจากฐานความรู้ทั้งหมดของคุณ คุณสามารถถามอะไรก็ได้ครับ</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-slate-700/50">
+                            <div class="flex gap-3">
+                                <input type="text" id="chatInput" placeholder="พิมพ์คำถามของคุณ..." class="flex-1 px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" onkeypress="if(event.key==='Enter') sendMessage()">
+                                <button onclick="sendMessage()" class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl font-medium hover:opacity-90 transition-opacity">ส่ง</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="graphPage" class="hidden">
+                    <iframe src="graph.html" class="w-full h-[600px] rounded-xl border-0"></iframe>
+                </div>
+
+                <div id="knowledgePage" class="hidden">
+                    <div class="glass rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">จัดการฐานความรู้</h3>
+                        <div class="border-2 border-dashed border-slate-600 rounded-xl p-12 text-center hover:border-cyan-400 transition-colors cursor-pointer">
+                            <div class="text-5xl mb-4">📁</div>
+                            <p class="text-lg font-medium mb-2">ลากวางไฟล์ที่นี่ หรือคลิกเพื่อเลือก</p>
+                            <p class="text-sm text-slate-400">รองรับ PDF, DOCX, TXT, Markdown • ขนาดสูงสุด 100MB</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminPage" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Prompt Registry</h3>
+                            <textarea class="w-full h-40 bg-slate-800/50 border border-slate-600 rounded-lg p-3 text-sm" placeholder="System Prompt ปัจจุบัน..."></textarea>
+                            <button class="mt-3 px-4 py-2 bg-cyan-500/20 text-cyan-400 rounded-lg text-sm">บันทึก & Deploy</button>
+                        </div>
+                        <div class="glass rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Token Quota</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm">Quota รายเดือน</span>
+                                    <span class="text-cyan-400 font-medium">10M Token</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-3">
+                                    <div class="bg-gradient-to-r from-cyan-500 to-purple-600 h-3 rounded-full" style="width: 45%"></div>
+                                </div>
+                                <p class="text-xs text-slate-400">ใช้ไป 4.5M Token คงเหลือ 5.5M</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="monitorPage" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-2">Queue Length</p>
+                            <p class="text-2xl font-bold text-cyan-400">127</p>
+                        </div>
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-2">Active Workers</p>
+                            <p class="text-2xl font-bold text-green-400">8 / 20</p>
+                        </div>
+                        <div class="glass rounded-xl p-5">
+                            <p class="text-sm text-slate-400 mb-2">Redis Cache</p>
+                            <p class="text-2xl font-bold text-purple-400">78% Used</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const CORRECT_PASSWORD = 'admin@maebot2027';
+        let currentPage = 'dashboard';
+        let trafficChart, queueChart;
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput');
+            const errorMsg = document.getElementById('errorMsg');
+            if(input.value === CORRECT_PASSWORD) {
+                localStorage.setItem('maebotAuth', 'authenticated');
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainScreen').classList.remove('hidden');
+                initDashboard();
+            } else {
+                errorMsg.classList.remove('hidden');
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 500);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('maebotAuth');
+            location.reload();
+        }
+
+        function showPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.sidebar-link').forEach(l => {
+                l.classList.remove('active'); l.classList.add('text-slate-400');
+            });
+            document.querySelector('[data-page="' + page + '"]').classList.add('active');
+            document.querySelector('[data-page="' + page + '"]').classList.remove('text-slate-400');
+            
+            document.querySelectorAll('#pageContent > div').forEach(p => p.classList.add('hidden'));
+            document.getElementById(page + 'Page').classList.remove('hidden');
+            
+            const titles = {
+                dashboard: ['แดชบอร์ด', 'ภาพรวมสถานะระบบทั้งหมด'],
+                chat: ['แชท AI', 'สนทนากับฐานความรู้แบบ Streaming'],
+                graph: ['Knowledge Graph', 'แสดงภาพความรู้แบบ 3D อินเทอร์แอคทีว์'],
+                knowledge: ['จัดการความรู้', 'อัปโหลดและจัดการเอกสารในระบบ'],
+                admin: ['Admin Control Plane', 'ควบคุมและกำหนดค่าระบบทั้งหมด'],
+                monitor: ['Monitoring', 'ดูสถานะระบบและ Log แบบเรียลไทม์']
+            };
+            document.getElementById('pageTitle').textContent = titles[page][0];
+            document.getElementById('pageDesc').textContent = titles[page][1];
+            
+            if(page === 'dashboard') setTimeout(initDashboard, 100);
+        }
+
+        function initDashboard() {
+            const tCtx = document.getElementById('trafficChart').getContext('2d');
+            trafficChart = new Chart(tCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_,i) => i + ':00'),
+                    datasets: [{
+                        label: 'Requests',
+                        data: Array.from({length: 24}, () => Math.floor(Math.random()*2000+500)),
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0,212,255,0.1)',
+                        fill: true, tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+            const qCtx = document.getElementById('queueChart').getContext('2d');
+            queueChart = new Chart(qCtx, {
+                type: 'bar',
+                data: { labels: ['Waiting', 'Processing', 'Completed', 'Failed'], datasets: [{ data: [127, 45, 1245, 3], backgroundColor: ['#f59e0b', '#00d4ff', '#10b981', '#ef4444'] }] },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if(!msg) return;
+            const container = document.getElementById('chatMessages');
+            container.innerHTML += '<div class="flex gap-3 justify-end"><div class="glass rounded-xl p-4 max-w-2xl bg-cyan-500/10"><p class="text-sm">' + msg + '</p></div><div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-sm flex-shrink-0">👤</div></div>';
+            input.value = '';
+            container.innerHTML += '<div class="flex gap-3"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-sm flex-shrink-0">🤖</div><div class="glass rounded-xl p-4 max-w-2xl"><p class="text-sm">กำลังประมวลผล...</p></div></div>';
+            container.scrollTop = container.scrollHeight;
+        }
+
+        if(localStorage.getItem('maebotAuth') === 'authenticated') {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            setTimeout(initDashboard, 500);
+        }
+    </script>
+</body>
+</html>

@@ -1,19 +1,41 @@
 version: '3.8'
 
 services:
+  openweight:
+    build:
+      context: ../../openweight
+      dockerfile: Dockerfile
+    container_name: maaebot-openweight-api
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      NODE_ENV: production
+      DATABASE_PATH: /data/openweight.db
+      JWT_SECRET: ${OPENWEIGHT_JWT_SECRET:-local-development-only-change-me}
+      CORS_ORIGINS: ${OPENWEIGHT_CORS_ORIGINS:-http://localhost:5173}
+    volumes:
+      - openweight_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     container_name: maaebot-postgres
     environment:
-      POSTGRES_USER: maaebot
-      POSTGRES_PASSWORD: maaebot_password
-      POSTGRES_DB: intelligence_db
+      POSTGRES_USER: ${POSTGRES_USER:-maaebot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-maaebot_password}
+      POSTGRES_DB: ${POSTGRES_DB:-intelligence_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U maaebot"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-maaebot}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -39,8 +61,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://maaebot:maaebot_password@postgres:5432/intelligence_db
-      - REDIS_URL=redis://redis:6379/0
+      DATABASE_URL: postgresql://${POSTGRES_USER:-maaebot}:${POSTGRES_PASSWORD:-maaebot_password}@postgres:5432/${POSTGRES_DB:-intelligence_db}
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,5 +89,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  openweight_data:
   postgres_data:
   redis_data:

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaeBot - System Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,200,255,0.2);
+            border-color: rgba(0,200,255,0.5);
+        }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #00d4ff, #0099ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-white p-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold gradient-text mb-4">MaeBot System Hub</h1>
+            <p class="text-gray-400 text-lg">ศูนย์รวมทุกระบบในเครือ MaeBot Enterprise</p>
+            <div class="flex justify-center gap-4 mt-6">
+                <span class="flex items-center gap-2 text-green-400">
+                    <span class="w-3 h-3 bg-green-400 rounded-full pulse"></span> System Online
+                </span>
+                <span class="text-gray-500">|</span>
+                <span class="text-gray-400">Port: 8080</span>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <a href="http://localhost:3000" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-2xl">🚀</div>
+                    <span class="px-3 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">Port 3000</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-cyan-400 transition-colors">MaeBot Next.js</h3>
+                <p class="text-gray-400 text-sm mb-4">ระบบหลักเวอร์ชันใหม่ Next.js 14 พร้อม UI Glass Design</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Dashboard</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Chat AI</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">System Tools</span>
+                </div>
+            </a>
+            <a href="http://localhost:5000" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-2xl">⚙️</div>
+                    <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 text-xs rounded-full">Port 5000</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-purple-400 transition-colors">Backend API</h3>
+                <p class="text-gray-400 text-sm mb-4">API Server หลัก จัดการ Authentication, Database, Socket.IO</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">REST API</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Auth</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Database</span>
+                </div>
+            </a>
+            <a href="frontend/" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-2xl">📄</div>
+                    <span class="px-3 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">Port 8080</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-orange-400 transition-colors">Frontend เดิม</h3>
+                <p class="text-gray-400 text-sm mb-4">ระบบ Static HTML เดิม ทดสอบความเข้ากันได้</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Legacy</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Static</span>
+                </div>
+            </a>
+            <a href="http://localhost:3001" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-2xl">🧠</div>
+                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 text-xs rounded-full">Port 3001</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-green-400 transition-colors">AI Platform</h3>
+                <p class="text-gray-400 text-sm mb-4">แพลตฟอร์ม AI Intelligence จัดการ Model และ Training</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">AI Model</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Training</span>
+                </div>
+            </a>
+            <a href="maebot-enterprise/" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-2xl">🏢</div>
+                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 text-xs rounded-full">Enterprise</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-indigo-400 transition-colors">Enterprise Dashboard</h3>
+                <p class="text-gray-400 text-sm mb-4">แดชบอร์ดเวอร์ชัน Enterprise สำหรับองค์กร</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Enterprise</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Analytics</span>
+                </div>
+            </a>
+            <a href="openweight/" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-600 flex items-center justify-center text-2xl">⚖️</div>
+                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 text-xs rounded-full">OpenWeight</span>
+                </div>
+                <h3 class="text-xl font-semibold mb-2 group-hover:text-yellow-400 transition-colors">OpenWeight</h3>
+                <p class="text-gray-400 text-sm mb-4">ระบบจัดการน้ำหนักโมเดลและการปรับแต่ง</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Model</span>
+                    <span class="px-2 py-1 bg-white/5 text-xs rounded">Weight</span>
+                </div>
+            </a>
+        </div>
+        <div class="glass rounded-2xl p-6 mt-8">
+            <h3 class="text-xl font-semibold mb-4">📊 System Status</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center"><p class="text-3xl font-bold text-green-400">6</p><p class="text-gray-400 text-sm">ระบบทั้งหมด</p></div>
+                <div class="text-center"><p class="text-3xl font-bold text-cyan-400">1</p><p class="text-gray-400 text-sm">พอร์ตเปิดใช้งาน</p></div>
+                <div class="text-center"><p class="text-3xl font-bold text-purple-400">0</p><p class="text-gray-400 text-sm">ข้อผิดพลาด</p></div>
+                <div class="text-center"><p class="text-3xl font-bold text-yellow-400">v2.0</p><p class="text-gray-400 text-sm">เวอร์ชันล่าสุด</p></div>
+            </div>
+        </div>
+        <div class="text-center mt-12 text-gray-500 text-sm">
+            <p>MaeBot System Hub © 2027 - All Systems Integrated</p>
+        </div>
+    </div>
+</body>
+</html>

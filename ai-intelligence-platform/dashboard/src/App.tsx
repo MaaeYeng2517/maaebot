@@ -1,35 +1,20 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './pages/Login';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Servers from './pages/Servers';
 import AIPlatform from './pages/AIPlatform';
 import Settings from './pages/Settings';
 
-function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const auth = localStorage.getItem('isAuthenticated') === 'true';
-    setIsAuthenticated(auth);
-    setLoading(false);
-  }, []);
-
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
-        <Route path="/servers" element={isAuthenticated ? <Servers /> : <Navigate to="/login" />} />
-        <Route path="/ai-platform" element={isAuthenticated ? <AIPlatform /> : <Navigate to="/login" />} />
-        <Route path="/settings" element={isAuthenticated ? <Settings /> : <Navigate to="/login" />} />
-        <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/servers" element={<Servers />} />
+        <Route path="/ai-platform" element={<AIPlatform />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
-
-export default App;

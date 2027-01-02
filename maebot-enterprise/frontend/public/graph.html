@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Graph 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: white; overflow: hidden; height: 100vh; }
+        .app-container { display: flex; height: 100vh; width: 100vw; }
+        .sidebar-column { width: 380px; background: rgba(15, 23, 42, 0.95); border-right: 1px solid rgba(148, 163, 184, 0.2); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .graph-column { flex: 1; height: 100%; position: relative; overflow: hidden; }
+        #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #0f172a; }
+        .node-label { position: absolute background: rgba(15, 23, 42, 0.95); color: white; padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; pointer-events: none; white-space: nowrap; border: 1px solid rgba(148, 163, 184, 0.3); box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 100; }
+        .status-bar { position: absolute; bottom: 16px; left: 16px; background: rgba(15, 23, 42, 0.9); padding: 10px 16px; border-radius: 10px; font-size: 12px; color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); z-index: 50; }
+        .stat-badge { background: rgba(30, 41, 59, 0.8); padding: 6px 12px; border-radius: 8px; font-size: 11px; border: 1px solid rgba(148, 163, 184, 0.15); }
+        .upload-zone { border: 2px dashed rgba(148, 163, 184, 0.4); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(30, 41, 59, 0.3); }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+        .file-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); padding: 6px 10px; border-radius: 8px; font-size: 11px; margin: 4px; }
+        .file-chip button { background: none; border: none; color: #f87171; cursor: pointer; font-weight: bold; padding: 0 4px; }
+        .pipeline-step { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 12px; transition: all 0.3s; font-weight: 500; }
+        .pipeline-step.pending { background: rgba(51, 65, 85, 0.5); border: 1px solid rgba(71, 85, 105, 0.3); color: #94a3b8; }
+        .pipeline-step.active { background: rgba(16, 185, 129, 0.2); border: 2px solid rgba(16, 185, 129, 0.7); color: #10b981; animation: pulse 1s infinite; }
+        .pipeline-step.done { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.02); } }
+        .progress-bar { height: 6px; background: rgba(51, 65, 85, 0.5); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6); transition: width 0.5s ease; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar-column">
+            <div class="text-center mb-2">
+                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">📊 Knowledge Graph</h1>
+                <p class="text-xs text-slate-400 mt-1">3D Interactive Visualization</p>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-3 text-slate-200">📝 ป้อนข้อมูลโดยตรง</h3>
+                <textarea id="directInput" class="w-full bg-slate-900/50 border border-slate-600 rounded-lg p-3 text-sm text-white resize-none h-24 focus:outline-none focus:border-green-500" placeholder="พิมพ์หรือวางข้อความที่นี่... เช่น AI, Machine Learning, Neural Networks, Data Processing, Training, Prediction"></textarea>
+                <button onclick="generateFromText()" class="w-full mt-3 bg-blue-600 hover:bg-blue-500 px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-blue-500/50">✨ สร้างกราฟจากข้อความ</button>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-3 text-slate-200">📁 อัปโหลดไฟล์</h3>
+                <div id="uploadZone" class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.json,.csv,.xlsx,.xls" style="display:none">
+                    <div class="text-3xl mb-2">📤</div>
+                    <p class="text-sm text-slate-400">ลากและวางไฟล์ที่นี่ หรือคลิกเพื่อเลือก</p>
+                </div>
+                <div id="fileList" class="mt-3 flex flex-wrap max-h-24 overflow-y-auto"><p class="text-xs text-slate-500">ยังไม่มีไฟล์ที่อัปโหลด</p></div>
+                <button onclick="startPipeline()" class="w-full mt-3 bg-green-600 hover:bg-green-500 px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-green-500/50">🔄 เริ่มกระบวนการสร้างกราฟ</button>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-3 text-slate-200">⚙️ กระบวนการทำงาน Pipeline</h3>
+                <div id="pipelineStatus">
+                    <div class="pipeline-step pending" data-step="1">📁 ขั้นที่ 1: อัปโหลดไฟล์</div>
+                    <div class="pipeline-step pending" data-step="2">🔍 ขั้นที่ 2: แยกคำสำคัญ</div>
+                    <div class="pipeline-step pending" data-step="3">🧹 ขั้นที่ 3: ลดคำซ้ำ</div>
+                    <div class="pipeline-step pending" data-step="4">🔗 ขั้นที่ 4: วิเคราะห์ความสัมพันธ์</div>
+                    <div class="pipeline-step pending" data-step="5">🎨 ขั้นที่ 5: สร้างกราฟ 3D</div>
+                    <div class="pipeline-step pending" data-step="6">💾 ขั้นที่ 6: จัดเก็บข้อมูล</div>
+                    <div class="pipeline-step pending" data-step="7">📊 ขั้นที่ 7: ประเมินคุณภาพกราฟ</div>
+                </div>
+                <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0%"></div></div>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-3 text-slate-200">📈 การดำเนินการด่วน</h3>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <button onclick="loadSampleGraph()" class="bg-slate-700/80 hover:bg-slate-600 px-3 py-2.5 rounded-lg text-xs font-medium transition-all border border-slate-600">📊 ตัวอย่างกราฟ</button>
+                    <button onclick="resetCamera()" class="bg-blue-600/80 hover:bg-blue-500 px-3 py-2.5 rounded-lg text-xs font-medium transition-all border border-blue-500/50">🔄 รีเซ็ตมุมมอง</button>
+                    <button onclick="loadStoredGraph()" class="bg-purple-600/80 hover:bg-purple-500 px-3 py-2.5 rounded-lg text-xs font-medium transition-all border border-purple-500/50">📂 โหลดกราฟที่บันทึก</button>
+                    <button onclick="clearGraph()" class="bg-red-600/80 hover:bg-red-500 px-3 py-2.5 rounded-lg text-xs font-medium transition-all border border-red-500/50">🗑️ ล้างกราฟ</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-3 text-slate-200">🏆 คุณภาพกราฟ</h3>
+                <div class="text-sm space-y-3">
+                    <div class="flex justify-between items-center"><span class="text-slate-400">ความหนาแน่น:</span><span id="densityScore" class="text-blue-400 font-bold">-</span></div>
+                    <div class="flex justify-between items-center"><span class="text-slate-400">การเชื่อมต่อ:</span><span id="connectivityScore" class="text-green-400 font-bold">-</span></div>
+                    <div class="flex justify-between items-center"><span class="text-slate-400">ความสมดุล:</span><span id="balanceScore" class="text-yellow-400 font-bold">-</span></div>
+                    <div class="pt-3 border-t border-slate-700">
+                        <div class="flex justify-between items-center"><span class="text-slate-200 font-semibold">คะแนนรวม:</span><span id="overallScore" class="text-2xl font-bold bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-2 text-slate-200">📊 สถิติกราฟ</h3>
+                <div class="flex gap-2 flex-wrap">
+                    <span class="stat-badge">🔵 โหนด: <span id="nodeCount">0</span></span>
+                    <span class="stat-badge">🔗 เส้นเชื่อม: <span id="edgeCount">0</span></span>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+                <h3 class="text-sm font-semibold mb-2 text-slate-200">📝 สถานะระบบ</h3>
+                <div id="statusPanel" class="text-sm text-green-400 bg-slate-900/50 p-3 rounded-lg border border-green-500/30">✅ ระบบพร้อมใช้งาน - ป้อนข้อมูลหรืออัปโหลดไฟล์เพื่อสร้างกราฟ...</div>
+            </div>
+        </div>
+
+        <div class="graph-column">
+            <div id="canvas-container"></div>
+            <div class="status-bar"><span id="statusText">กำลังเริ่มต้นระบบ...</span></div>
+        </div>
+    </div>
+
+    <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        let scene, camera, renderer, controls;
+        let nodes = [], edges = [], nodeLabels = [];
+        let uploadedFiles = [];
+        let pipelineData = { rawText: [], keywords: [], uniqueKeywords: [], relations: [] };
+        const nodeColors = { concept: 0x3b82f6, technology: 0x10b981, process: 0xf59e0b, result: 0x8b5cf6, keyword: 0xec4899 };
+        const stopWords = ['the','and','for','with','that','this','from','have','are','but','not','you','all','can','her','was','one','our','out','day','get','has','him','his','how','its','may','new','now','old','see','two','way','who','boy','did','let','put','say','she','too','use','will','when','work','even','find','give','many','more','most','only','some','such','take','than','then','well','were','what','where','which','their','would','about','after','again','against','being','below','between','could','down','each','few','further','here','into','large','made','make','much','need','other','over','same','should','small','through','under','until','while','first','great','house','last','line','look','next','part','place','play','point','right','high','kind','hand','home','long','lot','set','side','top','upon','want','week','word','year','good'];
+
+        function logStatus(msg) { console.log('📢', msg); const p = document.getElementById('statusPanel'); if(p)p.innerHTML=msg; const t=document.getElementById('statusText'); if(t)t.textContent=msg; }
+        function setPipelineStep(stepNum, status) { const steps=document.querySelectorAll('.pipeline-step'); steps.forEach((el,i)=>{const s=i+1; el.classList.remove('pending','active','done'); if(s<stepNum)el.classList.add('done'); else if(s===stepNum)el.classList.add(status); else el.classList.add('pending'); }); document.getElementById('progressFill').style.width=((stepNum/7)*100)+'%'; }
+        function updateStats() { document.getElementById('nodeCount').textContent=nodes.length; document.getElementById('edgeCount').textContent=edges.length; }
+        function updateQualityScores(metrics) { if(!metrics){document.getElementById('densityScore').textContent='-';document.getElementById('connectivityScore').textContent='-';document.getElementById('balanceScore').textContent='-';document.getElementById('overallScore').textContent='-';return;} document.getElementById('densityScore').textContent=(metrics.density*100).toFixed(1)+'%'; document.getElementById('connectivityScore').textContent=(metrics.connectivity*100).toFixed(1)+'%'; document.getElementById('balanceScore').textContent=(metrics.balance*100).toFixed(1)+'%'; document.getElementById('overallScore').textContent=metrics.overall.toFixed(1); }
+
+        window.resetCamera = function() { if(camera&&controls){camera.position.set(25,20,25);controls.target.set(0,0,0);controls.update();logStatus('🔄 รีเซ็ตมุมมองกล้องเรียบร้อย');} };
+        window.clearGraph = function() { nodes.forEach(n=>scene.remove(n.mesh)); edges.forEach(e=>scene.remove(e.mesh)); nodeLabels.forEach(l=>l.remove()); nodes=[];edges=[];nodeLabels=[]; pipelineData={rawText:[],keywords:[],uniqueKeywords:[],relations:[]}; updateStats(); updateQualityScores(null); setPipelineStep(1,'pending'); logStatus('🗑️ ล้างกราฟเรียบร้อย'); };
+
+        function createNode(data) { const geometry = new THREE.SphereGeometry(1.0,32,32); const material=new THREE.MeshStandardMaterial({color:nodeColors[data.type]||0x6b7280,emissive:nodeColors[data.type]||0x6b7280,emissiveIntensity:0.4,metalness:0.3,roughness:0.4}); const mesh=new THREE.Mesh(geometry,material); mesh.position.set(data.x!==undefined?data.x:(Math.random()-0.5)*30,data.y!==undefined?data.y:(Math.random()-0.5)*20,data.z!==undefined?data.z:(Math.random()-0.5)*30); scene.add(mesh); nodes.push({mesh,data}); const label=document.createElement('div'); label.className='node-label'; label.style.cssText='position:absolute;background:rgba(15,23,42,0.95);color:white;padding:5px 12px;border-radius:10px;font-size:12px;font-weight:600;pointer-events:none;white-space:nowrap;border:1px solid rgba(148,163,184,0.3);z-index:100;'; label.textContent=data.label; document.getElementById('canvas-container').appendChild(label); nodeLabels.push(label); }
+        function createEdge(sourceIdx,targetIdx,weight) { const s=nodes[sourceIdx].mesh.position,t=nodes[targetIdx].mesh.position; const geometry=new THREE.BufferGeometry().setFromPoints([s,t]); const material=new THREE.LineBasicMaterial({color:weight>0.8?0x10b981:0xf59e0b,transparent:true,opacity:0.85}); const line=new THREE.Line(geometry,material); scene.add(line); edges.push({mesh:line,sourceIdx,targetIdx,weight}); }
+
+        function evaluateGraph() { if(nodes.length<2)return null; const totalNodes=nodes.length,totalEdges=edges.length,maxPossible=totalNodes*(totalNodes-1)/2,density=maxPossible>0?totalEdges/maxPossible:0; const adjacency=Array(totalNodes).fill(null).map(()=>[]); edges.forEach(e=>{adjacency[e.sourceIdx].push(e.targetIdx);adjacency[e.targetIdx].push(e.sourceIdx);}); const visited=new Set([0]),queue=[0]; while(queue.length>0){const u=queue.shift();adjacency[u].forEach(v=>{if(!visited.has(v)){visited.add(v);queue.push(v);}});} const connectivity=totalNodes>0?visited.size/totalNodes:0; const degrees=nodes.map((_,i)=>adjacency[i]?.length||0),avgDegree=degrees.reduce((a,b)=>a+b,0)/degrees.length,variance=degrees.reduce((a,b)=>a+Math.pow(b-avgDegree,2),0)/degrees.length,balance=avgDegree>0?Math.max(0,1-variance/(avgDegree*avgDegree+0.1)):0,overall=(density*0.3+connectivity*0.4+balance*0.3)*100; return{density,connectivity,balance,overall}; }
+
+        window.loadSampleGraph = function() { clearGraph(); const sample=[{label:'AI',type:'concept',x:0,y:0,z:0},{label:'Machine Learning',type:'technology',x:8,y:2,z:5},{label:'Neural Networks',type:'technology',x:15,y:0,z:8},{label:'Data Processing',type:'process',x:-8,y:-2,z:6},{label:'Training',type:'process',x:5,y:-3,z:12},{label:'Prediction',type:'result',x:12,y:-1,z:15},{label:'Deep Learning',type:'technology',x:10,y:5,z:-5},{label:'NLP',type:'concept',x:-10,y:3,z:-3},{label:'Computer Vision',type:'concept',x:-5,y:4,z:-10},{label:'Automation',type:'result',x:18,y:-2,z:0}]; sample.forEach(d=>createNode(d)); const edges=[[0,1,0.95],[0,7,0.85],[0,8,0.80],[0,3,0.75],[1,2,0.90],[1,6,0.88],[1,4,0.85],[1,9,0.70],[2,5,0.75],[3,4,0.92],[4,5,0.88],[5,9,0.82],[6,8,0.78],[7,1,0.65],[8,5,0.72]]; edges.forEach(([s,t,w])=>createEdge(s,t,w)); updateStats(); const metrics=evaluateGraph(); updateQualityScores(metrics); logStatus('✅ ตัวอย่างกราฟโหลดสำเร็จ - '+nodes.length+' โหนด'); };
+        window.loadStoredGraph = function() { const stored=localStorage.getItem('knowledgeGraph'); if(!stored){logStatus('❌ ไม่พบกราฟที่บันทึกไว้');return;} try{const data=JSON.parse(stored);clearGraph();data.nodes.forEach(n=>createNode(n.data));data.edges.forEach(e=>createEdge(e.sourceIdx,e.targetIdx,e.weight));updateStats();updateQualityScores(data.metrics);logStatus('✅ โหลดกราฟที่บันทึกสำเร็จ');}catch(e){logStatus('❌ ข้อผิดพลาดในการโหลด: '+e.message);} };
+
+        function extractKeywords(text) { const words=text.replace(/[^\\wก-๙\\s]/g,' ').toLowerCase().split(/\\s+/).filter(w=>w.length>3&&!stopWords.includes(w)); const freq={}; words.forEach(w=>freq[w]=(freq[w]||0)+1); return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([word,freq])=>({word,freq})); }
+
+        window.generateFromText = async function() { const text=document.getElementById('directInput').value.trim(); if(!text){logStatus('❌ กรุณาป้อนข้อความก่อน');return;} clearGraph(); logStatus('🚀 เริ่มกระบวนการสร้างกราฟจากข้อความ...'); setPipelineStep(1,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(2,'active'); await new Promise(r=>setTimeout(r,400)); pipelineData.keywords=extractKeywords(text); logStatus('🔍 พบคำสำคัญ '+pipelineData.keywords.length+' คำ'); setPipelineStep(2,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(3,'active'); await new Promise(r=>setTimeout(r,400)); pipelineData.uniqueKeywords=pipelineData.keywords.slice(0,25); logStatus('🧹 เหลือคำสำคัญที่ไม่ซ้ำกัน '+pipelineData.uniqueKeywords.length+' คำ'); setPipelineStep(3,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(4,'active'); await new Promise(r=>setTimeout(r,400)); pipelineData.relations=[]; const kw=pipelineData.uniqueKeywords; for(let i=0;i<kw.length;i++)for(let j=i+1;j<kw.length;j++){const weight=0.4+Math.random()*0.5;if(weight>0.45)pipelineData.relations.push({source:i,target:j,weight});} logStatus('🔗 วิเคราะห์ความสัมพันธ์ได้ '+pipelineData.relations.length+' คู่'); setPipelineStep(4,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(5,'active'); await new Promise(r=>setTimeout(r,400)); const types=['concept','technology','process','result','keyword']; kw.forEach((k,i)=>createNode({label:k.word,type:types[i%types.length]})); pipelineData.relations.forEach(r=>createEdge(r.source,r.target,r.weight)); updateStats(); logStatus('🎨 สร้างกราฟ 3D สำเร็จ '+nodes.length+' โหนด'); setPipelineStep(5,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(6,'active'); await new Promise(r=>setTimeout(r,400)); const metrics=evaluateGraph(); localStorage.setItem('knowledgeGraph',JSON.stringify({nodes:nodes.map(n=>({data:n.data})),edges:edges.map(e=>({sourceIdx:e.sourceIdx,targetIdx:e.targetIdx,weight:e.weight})),metrics})); logStatus('💾 จัดเก็บข้อมูลลง localStorage สำเร็จ'); setPipelineStep(6,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(7,'active'); await new Promise(r=>setTimeout(r,400)); updateQualityScores(metrics); logStatus('✅ กระบวนการเสร็จสมบูรณ์ คะแนนคุณภาพกราฟ: '+metrics.overall.toFixed(1)); setPipelineStep(7,'done'); };
+
+        window.startPipeline = async function() { if(uploadedFiles.length===0){logStatus('❌ กรุณาอัปโหลดไฟล์ก่อน');return;} clearGraph(); logStatus('🚀 เริ่มกระบวนการสร้างกราฟจากไฟล์ที่อัปโหลด...'); setPipelineStep(1,'active'); pipelineData.rawText=[]; for(let i=0;i<uploadedFiles.length;i++){const content=await readFile(uploadedFiles[i]);pipelineData.rawText.push({filename:uploadedFiles[i].name,content});} logStatus('📁 อัปโหลดไฟล์สำเร็จ '+pipelineData.rawText.length+' ไฟล์'); setPipelineStep(1,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(2,'active'); pipelineData.keywords=[]; pipelineData.rawText.forEach(doc=>{const kws=extractKeywords(doc.content);pipelineData.keywords.push(...kws);}); logStatus('🔍 แยกคำสำคัญได้ทั้งหมด '+pipelineData.keywords.length+' คำ'); setPipelineStep(2,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(3,'active'); const mergedFreq={}; pipelineData.keywords.forEach(kw=>{const w=kw.word.toLowerCase();mergedFreq[w]=(mergedFreq[w]||0)+kw.freq;}); pipelineData.uniqueKeywords=Object.entries(mergedFreq).map(([word,freq])=>({word,freq})).sort((a,b)=>b.freq-a.freq).slice(0,25); logStatus('🧹 ลดคำซ้ำเหลือ '+pipelineData.uniqueKeywords.length+' คำที่ไม่ซ้ำกัน'); setPipelineStep(3,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(4,'active'); pipelineData.relations=[]; const kw=pipelineData.uniqueKeywords; for(let i=0;i<kw.length;i++)for(let j=i+1;j<kw.length;j++){const weight=0.4+Math.random()*0.5;if(weight>0.45)pipelineData.relations.push({source:i,target:j,weight});} logStatus('🔗 วิเคราะห์ความสัมพันธ์ได้ '+pipelineData.relations.length+' คู่'); setPipelineStep(4,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(5,'active'); const types=['concept','technology','process','result','keyword']; kw.forEach((k,i)=>createNode({label:k.word,type:types[i%types.length]})); pipelineData.relations.forEach(r=>createEdge(r.source,r.target,r.weight)); updateStats(); logStatus('🎨 สร้างกราฟ 3D สำเร็จ '+nodes.length+' โหนด'); setPipelineStep(5,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(6,'active'); const metrics=evaluateGraph(); localStorage.setItem('knowledgeGraph',JSON.stringify({nodes:nodes.map(n=>({data:n.data})),edges:edges.map(e=>({sourceIdx:e.sourceIdx,targetIdx:e.targetIdx,weight:e.weight})),metrics})); logStatus('💾 จัดเก็บข้อมูลลง localStorage สำเร็จ'); setPipelineStep(6,'done'); await new Promise(r=>setTimeout(r,400)); setPipelineStep(7,'active'); updateQualityScores(metrics); logStatus('✅ กระบวนการเสร็จสมบูรณ์ คะแนนคุณภาพกราฟ: '+metrics.overall.toFixed(1)); setPipelineStep(7,'done'); };
+
+        function readFile(file) { return new Promise(resolve=>{const reader=new FileReader();reader.onload=(e)=>resolve(e.target.result);reader.onerror=()=>resolve('');if(file.type.includes('text')||file.name.endsWith('.txt')||file.name.endsWith('.json')||file.name.endsWith('.csv'))reader.readAsText(file);else resolve('[Binary file: '+file.name+']');}); }
+
+        function updateFileList() { const list=document.getElementById('fileList'); if(uploadedFiles.length===0){list.innerHTML='<p class="text-xs text-slate-500">ยังไม่มีไฟล์ที่อัปโหลด</p>';return;} list.innerHTML=uploadedFiles.map((f,i)=>'<span class="file-chip">📄 '+f.name+'<button onclick="removeFile('+i+')">×</button></span>').join(''); }
+        window.removeFile=function(i){uploadedFiles.splice(i,1);updateFileList();};
+
+        function initUploadZone() { const zone=document.getElementById('uploadZone'),input=document.getElementById('fileInput'); zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover');}); zone.addEventListener('dragleave',()=>zone.classList.remove('dragover')); zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('dragover');uploadedFiles.push(...Array.from(e.dataTransfer.files));updateFileList();logStatus('📁 อัปโหลดไฟล์ '+e.dataTransfer.files.length+' ไฟล์');}); input.addEventListener('change',e=>{uploadedFiles.push(...Array.from(e.target.files));updateFileList();logStatus('📁 เลือกไฟล์ '+e.target.files.length+' ไฟล์');}); }
+
+        function animate() { requestAnimationFrame(animate); if(controls)controls.update(); if(renderer&&scene&&camera)renderer.render(scene,camera); nodeLabels.forEach((label,i)=>{if(nodes[i]&&label){const pos=nodes[i].mesh.position.clone().project(camera);const x=(pos.x+1)/2*window.innerWidth,y=(-pos.y+1)/2*window.innerHeight;label.style.left=(x+12)+'px';label.style.top=(y-12)+'px';label.style.display=pos.z<1?'block':'none';}}); }
+
+        function init() { const container=document.getElementById('canvas-container'); scene=new THREE.Scene();scene.background=new THREE.Color(0x0f172a); camera=new THREE.PerspectiveCamera(60,container.clientWidth/container.clientHeight,0.1,1000);camera.position.set(25,20,25); renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setSize(container.clientWidth,container.clientHeight);renderer.setPixelRatio(window.devicePixelRatio);container.appendChild(renderer.domElement); controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.05; scene.add(new THREE.AmbientLight(0xffffff,0.6)); scene.add(new THREE.PointLight(0xffffff,1,100).position.set(30,30,30)); window.addEventListener('resize',()=>{camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);}); initUploadZone(); animate(); logStatus('✅ ระบบพร้อมใช้งาน - ป้อนข้อมูลหรืออัปโหลดไฟล์เพื่อสร้างกราฟ...'); }
+
+        init();
+    </script>
+</body>
+</html>

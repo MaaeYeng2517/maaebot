@@ -1,6 +1,7 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Home, Settings, Server, LogOut, Bot } from 'lucide-react';
+import { setControlPlaneToken } from '../services/api';
 
 interface LayoutProps {
   children: ReactNode;
@@ -11,8 +12,8 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
 
   const handleLogout = () => {
-    localStorage.removeItem('isAuthenticated');
-    navigate('/login');
+    setControlPlaneToken('');
+    navigate('/servers');
   };
 
   const navItems = [
@@ -23,39 +24,39 @@ export default function Layout({ children }: LayoutProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
-      <aside className="w-64 bg-slate-900 text-white p-6">
-        <div className="mb-8">
-          <h1 className="text-xl font-bold">MaaeBot AI</h1>
-          <p className="text-slate-400 text-sm">Intelligence Platform</p>
+    <div className="control-shell">
+      <aside className="control-sidebar">
+        <div className="control-brand">
+          <span className="control-brand-mark"><Bot size={19} /></span>
+          <div><h1>MaaeBot</h1><p>Control Center</p></div>
         </div>
-        <nav className="space-y-2">
+        <nav className="control-nav">
           {navItems.map((item) => (
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+              className={`control-nav-item ${
                 location.pathname === item.path
-                  ? 'bg-purple-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
+                  ? 'is-active'
+                  : ''
               }`}
             >
               <item.icon className="w-5 h-5" />
               {item.label}
             </button>
           ))}
-          <div className="pt-4 mt-4 border-t border-slate-700">
+          <div className="control-nav-footer">
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-slate-800 rounded-lg transition-colors"
+              className="control-nav-item control-logout"
             >
               <LogOut className="w-5 h-5" />
-              Logout
+              Clear control token
             </button>
           </div>
         </nav>
       </aside>
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="control-main">
         {children}
       </main>
     </div>

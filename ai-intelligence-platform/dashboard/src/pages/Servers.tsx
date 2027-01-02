@@ -1,102 +1,115 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Layout from '../components/Layout';
-import { getServerAStatus, getServerBStatus } from '../services/api';
-import { ServerStatus } from '../types';
-import { Play, Stop, RefreshCw } from 'lucide-react';
+import {
+  controlService,
+  getControlPlaneToken,
+  getManagedServices,
+  setControlPlaneToken,
+} from '../services/api';
+import type { ManagedService } from '../services/api';
+import { ExternalLink, KeyRound, Play, RefreshCw, RotateCw, Square } from 'lucide-react';
 
 export default function Servers() {
-  const [serverBStatus, setServerBStatus] = useState<ServerStatus | null>(null);
-  const [serverAStatus, setServerAStatus] = useState<ServerStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [services, setServices] = useState<ManagedService[]>([]);
+  const [token, setToken] = useState(getControlPlaneToken());
+  const [loading, setLoading] = useState(false);
+  const [busyService, setBusyService] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [checkedAt, setCheckedAt] = useState('');
 
-  useEffect(() => {
-    fetchStatus();
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const result = await getManagedServices();
+      setServices(result.services);
+      setCheckedAt(result.checkedAt);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'โหลดสถานะเซิร์ฟเวอร์ไม่สำเร็จ');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const fetchStatus = async () => {
-    setLoading(true);
-    const [bStatus, aStatus] = await Promise.all([getServerBStatus(), getServerAStatus()]);
-    setServerBStatus({
-      name: 'Server B - Intelligence Platform',
-      status: bStatus.status as 'online' | 'offline',
-      port: 8000,
-      uptime: '2h 34m',
-      version: '1.0.0',
-    });
-    setServerAStatus({
-      name: 'Server A - Agent Platform',
-      status: aStatus.status as 'online' | 'offline',
-      port: 8001,
-      uptime: '2h 30m',
-      version: '1.0.0',
-    });
-    setLoading(false);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const saveToken = () => {
+    setControlPlaneToken(token.trim());
+    setMessage('บันทึก access token แล้ว');
+    void refresh();
   };
 
-  const getStatusBadge = (status: string) => {
-    if (status === 'online') return 'bg-green-100 text-green-800';
-    if (status === 'warning') return 'bg-yellow-100 text-yellow-800';
-    return 'bg-red-100 text-red-800';
+  const runAction = async (service: ManagedService, action: 'start' | 'stop' | 'restart') => {
+    setBusyService(service.id);
+    setMessage('');
+    setError('');
+    try {
+      await controlService(service.id, action);
+      setMessage(`${action === 'start' ? 'เริ่ม' : action === 'stop' ? 'หยุด' : 'รีสตาร์ต'} ${service.name} แล้ว`);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'สั่งงานเซิร์ฟเวอร์ไม่สำเร็จ');
+    } finally {
+      setBusyService(null);
+    }
   };
+
+  const statusLabel = (status: ManagedService['status']) => ({
+    online: 'ออนไลน์', offline: 'ออฟไลน์', warning: 'ผิดปกติ',
+  })[status];
 
   return (
     <Layout>
-      <div className="space-y-8">
-        <div className="flex items-center justify-between">
+      <div className="control-page">
+        <div className="page-header">
           <div>
-            <h1 className="text-3xl font-bold text-slate-800">Server Management</h1>
-            <p className="text-slate-500 mt-1">Monitor and control platform servers</p>
+            <p className="eyebrow">SERVICE CONTROL</p>
+            <h1 className="page-title">ควบคุมเซิร์ฟเวอร์</h1>
+            <p className="page-description">แยกบริการตามงาน แล้วสั่งเริ่ม หยุด หรือรีสตาร์ตจากที่เดียว</p>
           </div>
-          <button
-            onClick={fetchStatus}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+          <button onClick={() => void refresh()} disabled={loading} className="control-button dark">
+            <RefreshCw size={15} /> {loading ? 'กำลังตรวจ…' : 'ตรวจสถานะ'}
           </button>
         </div>
-        <div className="space-y-6">
-          {[serverBStatus, serverAStatus].filter(Boolean).map((server, i) => (
-            <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
+
+        <section className="control-card access-card">
+          <h2 className="access-title"><KeyRound size={15} /> เชื่อมต่อ Control Plane</h2>
+          <p className="access-copy">ใส่ access token จากไฟล์ control-plane/.env ระบบเก็บ token ไว้ใน browser นี้</p>
+          <div className="access-row">
+            <input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="Control plane token" className="control-input" />
+            <button onClick={saveToken} className="control-button">บันทึก token</button>
+          </div>
+        </section>
+
+        {message && <div className="notice success">{message}</div>}
+        {error && <div className="notice error">{error}</div>}
+        {services.length === 0 && !error && <div className="control-card access-card">กำลังโหลดสถานะบริการ…</div>}
+
+        <div className="service-grid">
+          {services.map((service) => (
+            <article key={service.id} className="control-card service-card">
+              <div className="service-card-head">
                 <div>
-                  <h3 className="text-xl font-semibold text-slate-800">{server?.name}</h3>
-                  <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${getStatusBadge(server?.status || 'offline')}`}>
-                    {server?.status?.toUpperCase()}
-                  </span>
+                  <p className="service-id">{service.id}</p>
+                  <h2 className="service-name">{service.name}</h2>
+                  <p className="service-task">{service.task}</p>
                 </div>
-                <div className="flex gap-2">
-                  <button className="p-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200">
-                    <Play className="w-5 h-5" />
-                  </button>
-                  <button className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
-                    <Stop className="w-5 h-5" />
-                  </button>
+                <span className={`status-pill ${service.status}`}>{statusLabel(service.status)}</span>
+              </div>
+              <div className="service-footer">
+                <span className="service-port">Port {service.port}</span>
+                <div className="service-actions">
+                  {service.docsUrl && <a href={service.docsUrl} target="_blank" rel="noreferrer" className="control-button neutral">API Docs <ExternalLink size={12} /></a>}
+                  <button disabled={busyService === service.id || service.status === 'online'} onClick={() => void runAction(service, 'start')} className="control-button green"><Play size={13} /> เริ่ม</button>
+                  <button disabled={busyService === service.id || service.status === 'offline'} onClick={() => void runAction(service, 'stop')} className="control-button red"><Square size={12} /> หยุด</button>
+                  <button disabled={busyService === service.id} onClick={() => void runAction(service, 'restart')} className="control-button neutral"><RotateCw size={13} /> รีสตาร์ต</button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                <div>
-                  <p className="text-slate-500">Port</p>
-                  <p className="font-medium text-slate-800">{server?.port}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">Version</p>
-                  <p className="font-medium text-slate-800">{server?.version}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">Uptime</p>
-                  <p className="font-medium text-slate-800">{server?.uptime}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">API Docs</p>
-                  <a href={`http://localhost:${server?.port}/docs`} target="_blank" className="font-medium text-purple-600 hover:underline">
-                    Open Swagger
-                  </a>
-                </div>
-              </div>
-            </div>
+            </article>
           ))}
         </div>
+        {checkedAt && <p className="last-checked">ตรวจสถานะล่าสุด {new Date(checkedAt).toLocaleString()}</p>}
       </div>
     </Layout>
   );

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaeBot - เข้าสู่ระบบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); min-height: 100vh; color: white; }
+        .glass { background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0, 212, 255, 0.15); border-color: rgba(0, 212, 255, 0.4); }
+        .gradient-text { background: linear-gradient(90deg, #00d4ff, #7c3aed, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="glass rounded-3xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-5xl mx-auto mb-4">🤖</div>
+                <h1 class="text-3xl font-bold gradient-text mb-2">MaeBot</h1>
+                <p class="text-slate-400">ป้อนรหัสผ่านเพื่อเข้าสู่ระบบ</p>
+            </div>
+            <div id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-sm text-slate-400 mb-2">รหัสผ่าน</label>
+                    <input type="password" id="passwordInput" placeholder="กรอกรหัสผ่าน..." class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-colors text-lg" onkeypress="if(event.key==='Enter') checkPassword()">
+                </div>
+                <div id="errorMsg" class="text-red-400 text-sm mb-4 hidden">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+                <button onclick="checkPassword()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl font-semibold text-white hover:opacity-90 transition-opacity">เข้าสู่ระบบ</button>
+            </div>
+            <p class="text-xs text-slate-600 text-center mt-6">รหัสผ่านเริ่มต้น: maebot123</p>
+        </div>
+    </div>
+
+    <div id="mainScreen" class="min-h-screen hidden">
+        <header class="glass border-b border-slate-700/50 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center text-2xl">🤖</div>
+                        <div>
+                            <h1 class="text-2xl font-bold gradient-text">MaeBot</h1>
+                            <p class="text-sm text-slate-400">ระบบจัดการความรู้อัจฉริยะ</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-2 text-sm text-green-400">
+                            <span class="w-2 h-2 rounded-full bg-green-400 pulse-dot"></span>
+                            ระบบพร้อมใช้งาน
+                        </span>
+                        <button onclick="logout()" class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg text-sm hover:bg-red-500/30 transition-colors">ออกจากระบบ</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-10">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">ยินดีต้อนรับสู่ MaeBot</h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto">ระบบจัดการความรู้และสร้างภาพกราฟความรู้ 3D แบบอินเทอร์แอคทีว์ รองรับการประมวลผลข้อมูลด้วย Pipeline อัจฉริยะ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <a href="graph.html" class="glass rounded-2xl p-6 card-hover cursor-pointer group">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">🔮</div>
+                    <h3 class="text-xl font-bold mb-2 text-white">Knowledge Graph 3D</h3>
+                    <p class="text-sm text-slate-400 mb-4">สร้างและแสดงภาพกราฟความรู้แบบ 3D อินเทอร์แอคทีว์ รองรับการอัปโหลดไฟล์และป้อนข้อความโดยตรง</p>
+                    <div class="flex items-center gap-2 text-cyan-400 text-sm font-medium">เปิดใช้งาน <span>→</span></div>
+                    <div class="mt-3 flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 bg-cyan-500/20 rounded text-xs text-cyan-300">Pipeline 7 ขั้นตอน</span>
+                        <span class="px-2 py-1 bg-green-500/20 rounded text-xs text-green-300">ประเมินคุณภาพ</span>
+                    </div>
+                </a>
+
+                <div class="glass rounded-2xl p-6 card-hover cursor-pointer group opacity-60">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">💬</div>
+                    <h3 class="text-xl font-bold mb-2 text-white">แชทกับ AI</h3>
+                    <p class="text-sm text-slate-400 mb-4">สนทนาและถามตอบเกี่ยวกับข้อมูลที่จัดเก็บไว้ในระบบความรู้</p>
+                    <div class="flex items-center gap-2 text-slate-500 text-sm font-medium">เร็วๆ นี้ <span>🚧</span></div>
+                    <div class="mt-3 flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 bg-slate-500/20 rounded text-xs text-slate-400">RAG System</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 card-hover cursor-pointer group opacity-60">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">📊</div>
+                    <h3 class="text-xl font-bold mb-2 text-white">รายงานสถิติ</h3>
+                    <p class="text-sm text-slate-400 mb-4">ดูสถิติและภาพรวมการใช้งานระบบความรู้ทั้งหมด</p>
+                    <div class="flex items-center gap-2 text-slate-500 text-sm font-medium">เร็วๆ นี้ <span>🚧</span></div>
+                    <div class="mt-3 flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 bg-slate-500/20 rounded text-xs text-slate-400">Analytics</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-8 mb-10">
+                <h3 class="text-2xl font-bold mb-6 text-white">📊 สถานะระบบ</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-cyan-400 mb-1" id="statGraphs">0</div>
+                        <div class="text-xs text-slate-400">กราฟความรู้ที่บันทึก</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-green-400 mb-1" id="statNodes">0</div>
+                        <div class="text-xs text-slate-400">โหนดทั้งหมด</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-purple-400 mb-1" id="statEdges">0</div>
+                        <div class="text-xs text-slate-400">เส้นเชื่อมทั้งหมด</div>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-yellow-400 mb-1">7</div>
+                        <div class="text-xs text-slate-400">ขั้นตอน Pipeline</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-8">
+                <h3 class="text-2xl font-bold mb-6 text-white">⚙️ คุณสมบัติหลักของระบบ</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-start gap-3 p-4 bg-slate-800/30 rounded-xl">
+                        <span class="text-2xl">📁</span>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">รองรับการอัปโหลดไฟล์หลายชนิด</h4>
+                            <p class="text-sm text-slate-400">PDF, PPT, DOC, TXT, JSON, CSV, XLSX</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-slate-800/30 rounded-xl">
+                        <span class="text-2xl">✏️</span>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">ป้อนข้อความโดยตรง</h4>
+                            <p class="text-sm text-slate-400">สร้างกราฟความรู้ได้ทันทีจากข้อความที่ป้อน</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-slate-800/30 rounded-xl">
+                        <span class="text-2xl">📊</span>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">ประเมินคุณภาพกราฟอัตโนมัติ</h4>
+                            <p class="text-sm text-slate-400">วิเคราะห์ความหนาแน่น การเชื่อมต่อ และความสมดุล</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-slate-800/30 rounded-xl">
+                        <span class="text-2xl">💾</span>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">จัดเก็บข้อมูลอัตโนมัติ</h4>
+                            <p class="text-sm text-slate-400">บันทึกกราฟลง localStorage สามารถโหลดกลับมาใช้งานได้</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="glass border-t border-slate-700/50 mt-12">
+            <div class="max-w-7xl mx-auto px-6 py-6 text-center">
+                <p class="text-sm text-slate-500">© 2027 MaeBot - ระบบจัดการความรู้อัจฉริยะ | พัฒนาด้วยเทคโนโลยี AI</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const CORRECT_PASSWORD = 'maebot123';
+        
+        function checkPassword() {
+            const input = document.getElementById('passwordInput');
+            const errorMsg = document.getElementById('errorMsg');
+            if(input.value === CORRECT_PASSWORD) {
+                localStorage.setItem('maebotAuth', 'authenticated');
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainScreen').classList.remove('hidden');
+                loadStats();
+            } else {
+                errorMsg.classList.remove('hidden');
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 500);
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('maebotAuth');
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMsg').classList.add('hidden');
+        }
+
+        function loadStats() {
+            const stored = localStorage.getItem('knowledgeGraph');
+            if(stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    document.getElementById('statGraphs').textContent = '1';
+                    document.getElementById('statNodes').textContent = data.nodes ? data.nodes.length : '0';
+                    document.getElementById('statEdges').textContent = data.edges ? data.edges.length : '0';
+                } catch(e) {}
+            }
+        }
+
+        if(localStorage.getItem('maebotAuth') === 'authenticated') {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            loadStats();
+        }
+    </script>
+</body>
+</html>
